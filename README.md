@@ -76,7 +76,7 @@ Starší zápis `entities: { power: ... }` funguje také.
 
 ### Akce při klepnutí
 
-Klepnutí na hodnotu standardně otevře její detail. Pro vybrané hodnoty to jde změnit (v editoru ve skupině *Akce při klepnutí*, nebo v YAML). Podporované akce jsou stejné jako jinde v HA: `more-info`, `navigate`, `url`, `perform-action`, `none`. Klíče jsou stejné jako u entit (`room`, `heads`, `status`, `tank_top`, …).
+Klepnutí na hodnotu standardně otevře její detail. Pro vybrané hodnoty to jde změnit (v editoru ve skupině *Akce při klepnutí*, nebo v YAML). Podporované akce jsou stejné jako jinde v HA: `more-info`, `navigate`, `url`, `perform-action`, `none`. V editoru je jen šest míst, kde jiná akce dává smysl: teplota doma (`room`), hlavice (`heads`), čerpadlo – nadpis a stav (`status`), venku (`outside`), spotřeba – příkon, COP a účinnost dnes (`power`) a dnešní běh (`runtime`). V YAML jde nastavit akci pro jakoukoli hodnotu podle klíče entity (`tank_top`, `brine_in`, `rad_flow`, …). Tlačítka s ▾ vždy otevírají rozbalovací menu.
 
 ```yaml
 tap_actions:

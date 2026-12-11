@@ -1,4 +1,4 @@
-/* CTC Tepelko – vlastní karta pro CTC EcoHeat 400. Bez závislostí. v1.3.0 */
+/* CTC Tepelko – vlastní karta pro CTC EcoHeat 400. Bez závislostí. v1.3.1 */
 (() => {
 const TAG = "ctc-tepelko-card";
 if (customElements.get(TAG)) return;
@@ -102,7 +102,9 @@ class CtcTepelkoCard extends HTMLElement {
   }
   _tap(id) {
     const key = Object.keys(this._e).find((k) => this._e[k] === id);
-    const a = ((this._config.tap_actions || {})[key]) || { action: "more-info" };
+    const ta = this._config.tap_actions || {};
+    const alias = { cop: "power", elec_today: "power", starts: "runtime" };
+    const a = ta[key] || ta[alias[key]] || { action: "more-info" };
     const fire = (type, detail) => { const ev = new Event(type, { bubbles: true, composed: true }); ev.detail = detail; this.dispatchEvent(ev); };
     switch (a.action) {
       case "none": return;
@@ -250,7 +252,7 @@ class CtcTepelkoCard extends HTMLElement {
   ${this.pill(270, 455, this.f("brine_in"), tcol(this.num("brine_in")), e.brine_in)}
   <!-- tepelné čerpadlo -->
   <rect x="16" y="20" width="314" height="330" rx="18" class="box" stroke="${d.border}" stroke-width="${d.alarm ? 3 : 1.5}"/>
-  <text x="36" y="54" class="tt">Tepelné čerpadlo</text>
+  <text x="36" y="54" class="tt tap" data-e="${e.status}">Tepelné čerpadlo</text>
   <text x="36" y="78" class="sm" data-e="${e.status}">${esc(this.st("status") || "–")}</text>
   ${this.fan(78, 150, 0.8, d.run)}
   ${this.val(140, 102, "TEPLO", this.f("thermal", 1, " kW"), null, e.thermal, true)}
@@ -308,7 +310,7 @@ class CtcTepelkoCard extends HTMLElement {
   ${this.pipe("M440 620 L440 550", tcol(this.num("rad_return")), d.radRun)}
   <!-- TČ -->
   <rect x="10" y="10" width="580" height="282" rx="20" class="box" stroke="${d.border}" stroke-width="${d.alarm ? 3 : 1.5}"/>
-  <text x="30" y="48" class="tt">Tepelné čerpadlo</text>
+  <text x="30" y="48" class="tt tap" data-e="${e.status}">Tepelné čerpadlo</text>
   <text x="30" y="76" class="sm" data-e="${e.status}">${esc(this.st("status") || "–")}</text>
   ${this.fan(92, 150, 0.95, d.run)}
   ${this.val(190, 100, "TEPLO", this.f("thermal", 1, " kW"), null, e.thermal)}
@@ -398,9 +400,13 @@ class CtcTepelkoCard extends HTMLElement {
 
 const E = (name, domain, extra = {}) => ({ name, selector: { entity: Object.assign(domain ? { domain } : {}, extra) } });
 const SCHEMA = [
-  { type: "expandable", name: "tap_actions", title: "Akce při klepnutí", schema: [
-    { name: "room", selector: { ui_action: {} } }, { name: "heads", selector: { ui_action: {} } },
-    { name: "status", selector: { ui_action: {} } }, { name: "tank_top", selector: { ui_action: {} } } ] },
+  { type: "expandable", name: "tap_actions", title: "Akce při klepnutí (volitelné)", schema: [
+    { name: "room", lbl: "Teplota doma", selector: { ui_action: {} } },
+    { name: "heads", lbl: "Hlavice chtějí teplo", selector: { ui_action: {} } },
+    { name: "status", lbl: "Tepelné čerpadlo (nadpis a stav)", selector: { ui_action: {} } },
+    { name: "outside", lbl: "Venkovní teplota", selector: { ui_action: {} } },
+    { name: "power", lbl: "Spotřeba (příkon, COP, účinnost dnes)", selector: { ui_action: {} } },
+    { name: "runtime", lbl: "Dnes běželo", selector: { ui_action: {} } } ] },
   { type: "expandable", title: "Měření spotřeby a účinnost", flatten: true, expanded: true, schema: [
     E("power", "sensor"), E("elec_today", "sensor"), E("cop", "sensor") ] },
   { type: "expandable", title: "Hlavice a dům", flatten: true, expanded: true, schema: [
@@ -435,7 +441,7 @@ class CtcTepelkoCardEditor extends HTMLElement {
     if (!this._hass || !this._config) return;
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.computeLabel = (s) => LABELS[s.name] || s.name;
+      this._form.computeLabel = (s) => s.lbl || LABELS[s.name] || s.name;
       
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
@@ -457,5 +463,5 @@ customElements.define("ctc-tepelko-card-editor", CtcTepelkoCardEditor);
 customElements.define(TAG, CtcTepelkoCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: TAG, name: "CTC Tepelko Card", preview: false, description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
-console.info("%c CTC-TEPELKO-CARD %c v1.3.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
+console.info("%c CTC-TEPELKO-CARD %c v1.3.1 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
 })();
