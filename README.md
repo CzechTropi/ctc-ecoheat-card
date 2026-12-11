@@ -13,9 +13,12 @@ Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400**
 - **Teplá voda** – teplota, cíl, režim, extra ohřev.
 - **Radiátory** – teplota do radiátorů, zpátečka, požadovaná teplota, teplota doma, kolik hlavic chce teplo.
 - **Dnes** – doba běhu, počet startů, denní COP (s měřením spotřeby).
-- Trubky, kterými právě teče voda, mají barvu podle teploty a běžící proužky; stojící jsou šedé.
+
+![Animace](images/animace.gif)
+- Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku; stojící trubky jsou šedé.
 - Na telefonu (úzký sloupec) se karta přeskládá na výšku.
-- Klepnutí na hodnotu otevře její detail, klepnutí na tlačítko s ▾ přepne režim.
+- Klepnutí na hodnotu otevře její detail s grafem. Tlačítko s ▾ otevře rozbalovací menu přímo na kartě (režim čerpadla, teplé vody, domu, extra ohřev).
+- Karta se vždy vejde na výšku obrazovky.
 
 <img src="images/mobil.jpg" width="320">
 
