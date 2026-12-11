@@ -27,45 +27,49 @@ Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400**
 
 ## Použití
 
+Kartu přidej přes **Přidat kartu → CTC Tepelko Card**. Má vizuální editor, ve kterém vybereš entity:
+
+- **Měření spotřeby a účinnost** – elektrický příkon (W), elektřina dnes (kWh) a volitelně COP. Když COP nevybereš, karta ho dopočítá z tepelného výkonu a příkonu. Bez měření spotřeby jsou příkon a COP jen ztlumené.
+- **Hlavice a dům** – vyber termostaty (`climate`), ze kterých se počítá „hlavice chtějí teplo: X z N“. Hlavice chce teplo, když topí (`hvac_action: heating`) a v místnosti je méně, než má být. Vypnuté termostaty se nepočítají.
+- Ostatní skupiny (čerpadlo, vrt a nádrž, teplá voda, radiátory) mají výchozí entity podle ESPHome zařízení *Tepelné čerpadlo*. Prázdné pole = výchozí entita.
+
+Karta je nejlepší přes celou šířku (sekce s `column_span: 3`). V úzkém sloupci (telefon) se sama přeskládá na výšku.
+
+### YAML
+
 ```yaml
 type: custom:ctc-tepelko-card
-```
-
-Karta je nejlepší přes celou šířku (sekce s `column_span: 3`).
-
-### Vlastní entity
-
-Výchozí entity odpovídají ESPHome zařízení s názvem *Tepelné čerpadlo*. Jakoukoli lze přepsat:
-
-```yaml
-type: custom:ctc-tepelko-card
-entities:
-  power: sensor.muj_mereni_prikonu        # W
-  elec_today: sensor.moje_energie_dnes    # kWh
-  room: sensor.prumerna_teplota_doma
+power: sensor.kotelna_prikon            # W
+elec_today: sensor.kotelna_energie_dnes # kWh
+climates:
+  - climate.obyvak
+  - climate.loznice
+  - climate.koupelna
 ```
 
 | Klíč | Výchozí entita | Význam |
 |---|---|---|
+| `power` | `sensor.kotelna_prikon` | elektrický příkon (W) |
+| `elec_today` | `sensor.kotelna_energie_dnes` | elektřina dnes (kWh) |
+| `cop` | `sensor.tepelne_cerpadlo_cop` | okamžitý COP (nepovinné) |
+| `climates` | – | seznam termostatů pro počítání hlavic |
+| `heads` | `sensor.topeni_hlavice_potrebuji_teplo` | počet hlavic, které chtějí teplo (použije se jen bez `climates`) |
+| `water_ok` | `binary_sensor.topeni_radiatory_maji_teplou_vodu` | voda do radiátorů je dost teplá |
+| `room` / `house_mode` | `sensor.prumerna_teplota_doma` / `input_select.rezim_topeni` | teplota a režim domu |
 | `status` | `sensor.tepelne_cerpadlo_prehled` | text stavu |
 | `running` | `binary_sensor.tepelne_cerpadlo_kompresor_bezi` | kompresor běží |
 | `hp_mode` | `select.tepelne_cerpadlo_rezim_topeni` | režim čerpadla |
-| `thermal` | `sensor.tepelne_cerpadlo_tepelny_vykon_tc` | tepelný výkon (kW) |
-| `outside` | `sensor.tepelne_cerpadlo_venkovni_teplota` | venkovní teplota |
-| `power` | `sensor.kotelna_prikon` | elektrický příkon (W) |
-| `cop` | `sensor.tepelne_cerpadlo_cop` | okamžitý COP |
-| `aux` / `aux_power` | `binary_sensor.tepelne_cerpadlo_topi_patronou` / `sensor.tepelne_cerpadlo_patrona_vykon` | patrona |
-| `alarm` / `alarm_count` | `binary_sensor.tepelne_cerpadlo_alarm_aktivni` / `sensor.tepelne_cerpadlo_pocet_alarmu` | alarm |
+| `thermal` / `outside` | `sensor.tepelne_cerpadlo_tepelny_vykon_tc` / `..._venkovni_teplota` | tepelný výkon (kW), venku |
+| `aux` / `aux_power` | `binary_sensor.tepelne_cerpadlo_topi_patronou` / `sensor..._patrona_vykon` | patrona |
+| `alarm` / `alarm_count` | `binary_sensor.tepelne_cerpadlo_alarm_aktivni` / `sensor..._pocet_alarmu` | alarm |
 | `hp_out` / `hp_in` | `sensor.tepelne_cerpadlo_tc_vystup` / `..._tc_vstup` | čerpadlo → nádrž / zpět |
-| `brine_in` / `brine_out` / `brine_pump` | `sensor.tepelne_cerpadlo_solanka_vstup` / `..._solanka_vystup` / `binary_sensor..._cerpadlo_solanky_bezi` | vrt |
-| `tank_top` / `tank_bottom` | `sensor.tepelne_cerpadlo_nadrz_nahore` / `..._nadrz_dole` | nádrž |
+| `brine_in` / `brine_out` / `brine_pump` | `sensor..._solanka_vstup` / `..._solanka_vystup` / `binary_sensor..._cerpadlo_solanky_bezi` | vrt |
+| `tank_top` / `tank_bottom` | `sensor..._nadrz_nahore` / `..._nadrz_dole` | nádrž |
 | `dhw_mode` / `dhw_target` / `dhw_heating` / `circulation` / `extra` | `select..._rezim_teple_vody` / `sensor..._tv_stop_teplota` / `binary_sensor..._ohriva_teplou_vodu` / `binary_sensor..._cirkulace_tv` / `number..._extra_tv_casovac` | teplá voda |
 | `rad_flow` / `rad_return` / `rad_target` / `rad_pump` | `sensor..._radiatory_vystup` / `..._radiatory_zpatecka` / `..._radiatory_zadana_teplota` / `binary_sensor..._obehove_cerpadlo_radiatoru` | radiátory |
-| `house_mode` / `room` | `input_select.rezim_topeni` / `sensor.prumerna_teplota_doma` | dům |
-| `heads` / `water_ok` | `sensor.topeni_hlavice_potrebuji_teplo` / `binary_sensor.topeni_radiatory_maji_teplou_vodu` | hlavice |
-| `runtime` / `starts` / `heat_today` / `elec_today` | `sensor..._kompresor_dnes` / `..._starty_dnes` / `..._teplo_dnes` / `sensor.kotelna_energie_dnes` | dnešek |
+| `runtime` / `starts` / `heat_today` | `sensor..._kompresor_dnes` / `..._starty_dnes` / `..._teplo_dnes` | dnešek |
 
-Počet hlavic celkem se počítá z entit `climate.topeni_*` (bez garáže), které nejsou vypnuté.
+Starší zápis `entities: { power: ... }` funguje také.
 
 ## Licence
 
