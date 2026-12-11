@@ -1,4 +1,4 @@
-/* CTC Tepelko – vlastní karta pro CTC EcoHeat 400. Bez závislostí. v1.1.0 */
+/* CTC Tepelko – vlastní karta pro CTC EcoHeat 400. Bez závislostí. v1.1.1 */
 (() => {
 const TAG = "ctc-tepelko-card";
 if (customElements.get(TAG)) return;
@@ -75,7 +75,13 @@ class CtcTepelkoCard extends HTMLElement {
     }
   }
   static getConfigElement() { return document.createElement("ctc-tepelko-card-editor"); }
-  static getStubConfig() { return {}; }
+  static getStubConfig(hass) {
+    const c = { type: "custom:" + TAG };
+    if (!hass) return c;
+    for (const [k, id] of Object.entries(DEF)) if (hass.states[id]) c[k] = id;
+    c.climates = Object.keys(hass.states).filter((id) => id.startsWith("climate."));
+    return c;
+  }
   getCardSize() { return 9; }
   getGridOptions() { return { columns: "full", rows: "auto" }; }
   connectedCallback() {
@@ -360,7 +366,7 @@ class CtcTepelkoCardEditor extends HTMLElement {
     if (!this._form) {
       this._form = document.createElement("ha-form");
       this._form.computeLabel = (s) => LABELS[s.name] || s.name;
-      this._form.computeHelper = (s) => (DEF[s.name] ? "Prázdné = " + DEF[s.name] : "");
+      
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const c = Object.assign({}, ev.detail.value);
@@ -371,7 +377,9 @@ class CtcTepelkoCardEditor extends HTMLElement {
       this.appendChild(this._form);
     }
     this._form.hass = this._hass;
-    this._form.data = this._config;
+    const eff = {};
+    for (const [k, id] of Object.entries(DEF)) if (this._hass.states[id]) eff[k] = id;
+    this._form.data = Object.assign(eff, this._config.entities || {}, this._config);
     this._form.schema = SCHEMA;
   }
 }
@@ -379,5 +387,5 @@ customElements.define("ctc-tepelko-card-editor", CtcTepelkoCardEditor);
 customElements.define(TAG, CtcTepelkoCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: TAG, name: "CTC Tepelko Card", preview: false, description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
-console.info("%c CTC-TEPELKO-CARD %c v1.1.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
+console.info("%c CTC-TEPELKO-CARD %c v1.1.1 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
 })();
