@@ -1,4 +1,4 @@
-/* CTC Tepelko – vlastní karta pro CTC EcoHeat 400. Bez závislostí. v1.0.0 */
+/* CTC Tepelko – vlastní karta pro CTC EcoHeat 400. Bez závislostí. v1.0.1 */
 (() => {
 const TAG = "ctc-tepelko-card";
 if (customElements.get(TAG)) return;
@@ -156,7 +156,7 @@ class CtcTepelkoCard extends HTMLElement {
 
   _landscape(d) {
     const e = this._e;
-    const H = 470;
+    const H = 530;
     return `<svg viewBox="0 0 1000 ${H}" xmlns="http://www.w3.org/2000/svg">${this.defs(d)}
   <!-- trubky (pod boxy, konce se schovají) -->
   <rect x="16" y="372" width="314" height="148" rx="14" fill="url(#ground)"/>
@@ -317,5 +317,5 @@ class CtcTepelkoCard extends HTMLElement {
 customElements.define(TAG, CtcTepelkoCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: TAG, name: "Tepelko CTC", description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
-console.info("%c CTC-TEPELKO-CARD %c v1.0.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
+console.info("%c CTC-TEPELKO-CARD %c v1.0.1 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
 })();
