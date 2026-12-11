@@ -74,6 +74,21 @@ climates:
 
 Starší zápis `entities: { power: ... }` funguje také.
 
+### Akce při klepnutí
+
+Klepnutí na hodnotu standardně otevře její detail. Pro vybrané hodnoty to jde změnit (v editoru ve skupině *Akce při klepnutí*, nebo v YAML). Podporované akce jsou stejné jako jinde v HA: `more-info`, `navigate`, `url`, `perform-action`, `none`. Klíče jsou stejné jako u entit (`room`, `heads`, `status`, `tank_top`, …).
+
+```yaml
+tap_actions:
+  room:
+    action: navigate
+    navigation_path: /lovelace/home#mistnosti
+  heads:
+    action: navigate
+    navigation_path: /lovelace/home#topeni
+```
+
+
 ## Licence
 
 MIT

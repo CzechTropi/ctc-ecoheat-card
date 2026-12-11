@@ -1,4 +1,4 @@
-/* CTC Tepelko – vlastní karta pro CTC EcoHeat 400. Bez závislostí. v1.2.0 */
+/* CTC Tepelko – vlastní karta pro CTC EcoHeat 400. Bez závislostí. v1.3.0 */
 (() => {
 const TAG = "ctc-tepelko-card";
 if (customElements.get(TAG)) return;
@@ -72,9 +72,7 @@ class CtcTepelkoCard extends HTMLElement {
         const g = path.find((n) => n.dataset && n.dataset.e);
         if (!g) return;
         if (g.dataset.menu && this._openMenu(g.dataset.e, ev)) return;
-        const e = new Event("hass-more-info", { bubbles: true, composed: true });
-        e.detail = { entityId: g.dataset.e };
-        this.dispatchEvent(e);
+        this._tap(g.dataset.e);
       });
     }
   }
@@ -101,6 +99,30 @@ class CtcTepelkoCard extends HTMLElement {
     if (key === this._key) return;
     this._key = key;
     this._render();
+  }
+  _tap(id) {
+    const key = Object.keys(this._e).find((k) => this._e[k] === id);
+    const a = ((this._config.tap_actions || {})[key]) || { action: "more-info" };
+    const fire = (type, detail) => { const ev = new Event(type, { bubbles: true, composed: true }); ev.detail = detail; this.dispatchEvent(ev); };
+    switch (a.action) {
+      case "none": return;
+      case "navigate":
+        if (!a.navigation_path) return;
+        history.pushState(null, "", a.navigation_path);
+        window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+        return;
+      case "url":
+        if (a.url_path) window.open(a.url_path, a.url_path.startsWith("http") ? "_blank" : "_self");
+        return;
+      case "perform-action": case "call-service": {
+        const svc = a.perform_action || a.service; if (!svc) return;
+        const [dm, sv] = svc.split(".");
+        this._hass.callService(dm, sv, a.data || a.service_data || {}, a.target);
+        return;
+      }
+      case "more-info": default:
+        fire("hass-more-info", { entityId: a.entity || id });
+    }
   }
   _closeMenu() { const m = this.shadowRoot.querySelector(".menu"); if (m) { m.remove(); if (this._pending) this._render(); } }
   _openMenu(id, ev) {
@@ -376,6 +398,9 @@ class CtcTepelkoCard extends HTMLElement {
 
 const E = (name, domain, extra = {}) => ({ name, selector: { entity: Object.assign(domain ? { domain } : {}, extra) } });
 const SCHEMA = [
+  { type: "expandable", name: "tap_actions", title: "Akce při klepnutí", schema: [
+    { name: "room", selector: { ui_action: {} } }, { name: "heads", selector: { ui_action: {} } },
+    { name: "status", selector: { ui_action: {} } }, { name: "tank_top", selector: { ui_action: {} } } ] },
   { type: "expandable", title: "Měření spotřeby a účinnost", flatten: true, expanded: true, schema: [
     E("power", "sensor"), E("elec_today", "sensor"), E("cop", "sensor") ] },
   { type: "expandable", title: "Hlavice a dům", flatten: true, expanded: true, schema: [
@@ -392,6 +417,7 @@ const SCHEMA = [
     E("rad_flow", "sensor"), E("rad_return", "sensor"), E("rad_target", "sensor"), E("rad_pump", "binary_sensor") ] },
 ];
 const LABELS = {
+  tap_actions: "Akce při klepnutí",
 power: "Elektrický příkon (W)", elec_today: "Elektřina dnes (kWh)", cop: "COP (nepovinné – jinak se dopočítá z tepla a příkonu)",
   climates: "Termostaty (hlavice) pro počítání", heads: "Počet hlavic, které chtějí teplo (jen když nejsou vybrané termostaty)",
   water_ok: "Radiátory mají teplou vodu", room: "Teplota doma", house_mode: "Režim domu",
@@ -431,5 +457,5 @@ customElements.define("ctc-tepelko-card-editor", CtcTepelkoCardEditor);
 customElements.define(TAG, CtcTepelkoCard);
 window.customCards = window.customCards || [];
 window.customCards.push({ type: TAG, name: "CTC Tepelko Card", preview: false, description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
-console.info("%c CTC-TEPELKO-CARD %c v1.2.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
+console.info("%c CTC-TEPELKO-CARD %c v1.3.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
 })();
