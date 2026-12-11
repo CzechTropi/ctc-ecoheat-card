@@ -1,6 +1,6 @@
-/* CTC Tepelko – vlastní karta pro CTC EcoHeat 400. Bez závislostí. v1.3.1 */
+/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.4.0 */
 (() => {
-const TAG = "ctc-tepelko-card";
+const TAG = "ctc-ecoheat-card", OLD_TAG = "ctc-tepelko-card";
 if (customElements.get(TAG)) return;
 const T = "sensor.tepelne_cerpadlo_", B = "binary_sensor.tepelne_cerpadlo_";
 const DEF = {
@@ -56,7 +56,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const num1 = (v, d = 1) => v.toFixed(d).replace(".", ",");
 const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-class CtcTepelkoCard extends HTMLElement {
+class CtcEcoHeatCard extends HTMLElement {
   setConfig(config) {
     this._config = config || {};
     this.style.display = "block";
@@ -76,7 +76,7 @@ class CtcTepelkoCard extends HTMLElement {
       });
     }
   }
-  static getConfigElement() { return document.createElement("ctc-tepelko-card-editor"); }
+  static getConfigElement() { return document.createElement("ctc-ecoheat-card-editor"); }
   static getStubConfig(hass) {
     const c = { type: "custom:" + TAG };
     if (!hass) return c;
@@ -434,7 +434,7 @@ power: "Elektrický příkon (W)", elec_today: "Elektřina dnes (kWh)", cop: "CO
   dhw_mode: "Režim teplé vody", dhw_target: "Cílová teplota vody", dhw_heating: "Ohřívá se teplá voda", circulation: "Cirkulace", extra: "Extra ohřev (h)",
   rad_flow: "Do radiátorů", rad_return: "Zpátečka", rad_target: "Požadovaná teplota vody", rad_pump: "Oběhové čerpadlo radiátorů",
 };
-class CtcTepelkoCardEditor extends HTMLElement {
+class CtcEcoHeatCardEditor extends HTMLElement {
   setConfig(config) { this._config = Object.assign({}, config); this._update(); }
   set hass(hass) { this._hass = hass; this._update(); }
   _update() {
@@ -459,9 +459,11 @@ class CtcTepelkoCardEditor extends HTMLElement {
     this._form.schema = SCHEMA;
   }
 }
-customElements.define("ctc-tepelko-card-editor", CtcTepelkoCardEditor);
-customElements.define(TAG, CtcTepelkoCard);
+customElements.define("ctc-ecoheat-card-editor", CtcEcoHeatCardEditor);
+customElements.define(TAG, CtcEcoHeatCard);
+// zpětná kompatibilita se starým názvem
+if (!customElements.get(OLD_TAG)) customElements.define(OLD_TAG, class extends CtcEcoHeatCard {});
 window.customCards = window.customCards || [];
-window.customCards.push({ type: TAG, name: "CTC Tepelko Card", preview: false, description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
-console.info("%c CTC-TEPELKO-CARD %c v1.3.1 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
+window.customCards.push({ type: TAG, name: "CTC EcoHeat Card", preview: false, description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
+console.info("%c CTC-ECOHEAT-CARD %c v1.4.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
 })();
