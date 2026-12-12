@@ -38,12 +38,12 @@ V úzkém sloupci se karta přeskládá na výšku a vejde se celá na obrazovku
 
 ## Poruchy a upozornění
 
-- **Porucha čerpadla** – nad kartou se objeví červený pruh s konkrétní poruchou (např. „Porucha: vysoký tlak“, „2 poruchy: nízký průtok solanky, nízká teplota solanky“), od kdy trvá, a tlačítko **Resetovat alarm**. Reset se potvrzuje v okně (Resetovat / Zrušit). Box čerpadla se orámuje červeně. Vadné čidlo se ukáže oranžově. Když text poruchy není k dispozici (bez senzoru `fault`), ukáže se počet alarmů a výzva podívat se na displej v kotelně.
+- **Porucha čerpadla** – nad kartou se objeví kompaktní pruh v červeném rámečku: konkrétní porucha (např. „PORUCHA Vysoký tlak“, „PORUCHY Nízký průtok solanky, nízká teplota solanky“), od kdy a jak dlouho trvá („od 10:33 · trvá 42 min“) a vpravo tlačítko **Resetovat alarm**. Reset se potvrzuje v okně (Resetovat / Zrušit). Box čerpadla se orámuje červeně. Vadné čidlo se ukáže oranžově jako „UPOZORNĚNÍ“. Když text poruchy není k dispozici (bez senzoru `fault`), ukáže se počet alarmů a výzva podívat se na displej v kotelně.
 - **Studená voda do radiátorů** – když hlavice chtějí teplo, ale voda do radiátorů je studená, panel Radiátory dostane žlutý rámeček a nápis „⚠ studená voda“ a teplota do radiátorů zmodrá. Velikost panelu se nemění. Proč je voda studená, bývá vidět vedle u teplé vody – typicky „Ohřev“, kdy čerpadlo zrovna ohřívá vodu v nádrži a radiátory počkají.
 
 <p>
-<img src="images/porucha-v1.7.jpg" width="600" alt="Porucha, dovolená a studená voda na počítači">
-<img src="images/porucha-mobil-v1.7.jpg" width="240" alt="Porucha, dovolená a studená voda na telefonu">
+<img src="images/porucha-v1.7.1.jpg" width="600" alt="Porucha, dovolená a studená voda na počítači">
+<img src="images/porucha-mobil-v1.7.1.jpg" width="240" alt="Porucha, dovolená a studená voda na telefonu">
 </p>
 
 ### Text poruchy z ESPHome
