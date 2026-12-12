@@ -1,4 +1,4 @@
-/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.6.2 */
+/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.6.3 */
 (() => {
 const TAG = "ctc-ecoheat-card", OLD_TAG = "ctc-tepelko-card";
 if (customElements.get(TAG)) return;
@@ -368,10 +368,9 @@ class CtcEcoHeatCard extends HTMLElement {
   <rect x="640" y="20" width="344" height="170" rx="18" class="box" stroke="var(--divider-color,#444)" stroke-width="1.5"/>
   <text x="660" y="56" class="tt">Teplá voda</text>
   ${this.chip(790, 32, 180, "Režim: " + (this.st("dhw_mode") || "–"), e.dhw_mode)}
-  ${this.valc(697, 98, "TEĎ", this.f("tank_top"), tcol(d.tTop), e.tank_top)}
-  ${this.valc(812, 98, "CÍL", this.f("dhw_target", 0), null, e.dhw_target)}
-  <text x="927" y="98" class="lb" text-anchor="middle" style="text-anchor:middle">EXTRA OHŘEV</text>
-  ${this.chip(877, 106, 100, d.extra > 0 ? num1(d.extra, 1).replace(",0", "") + " h" : "vypnuto", e.extra, d.extra > 0)}
+  ${this.valc(726, 92, "TEĎ", this.f("tank_top"), tcol(d.tTop), e.tank_top, true)}
+  ${this.valc(898, 92, "CÍL", this.f("dhw_target", 0), null, e.dhw_target, true)}
+  ${this.chip(820, 142, 150, d.extra > 0 ? "Extra: " + num1(d.extra, 1).replace(",0", "") + " h" : "Extra ohřev", e.extra, d.extra > 0)}
   ${this.dhwTxt(d) ? `<text x="660" y="172" class="xs" style="fill:#ffa726">${this.dhwTxt(d)}</text>` : ""}
   <rect x="640" y="205" width="344" height="${185 + wl}" rx="18" class="box" stroke="var(--divider-color,#444)" stroke-width="1.5"/>
   <text x="660" y="241" class="tt">Radiátory</text>
@@ -609,5 +608,5 @@ customElements.define(TAG, CtcEcoHeatCard);
 if (!customElements.get(OLD_TAG)) customElements.define(OLD_TAG, class extends CtcEcoHeatCard {});
 window.customCards = window.customCards || [];
 window.customCards.push({ type: TAG, name: "CTC EcoHeat Card", preview: false, description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
-console.info("%c CTC-ECOHEAT-CARD %c v1.6.2 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
+console.info("%c CTC-ECOHEAT-CARD %c v1.6.3 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
 })();
