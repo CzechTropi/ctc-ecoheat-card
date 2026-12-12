@@ -8,15 +8,48 @@ Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, 
 
 ## Co ukazuje
 
-- **Tepelné čerpadlo** – co právě dělá, vyráběné teplo, venkovní teplota, patrona a režim čerpadla. Při poruše viz [Poruchy a upozornění](#poruchy-a-upozornění).
+- **Tepelné čerpadlo** – vpravo u nadpisu barevně, co právě dělá (viz [Stavy](#stavy)), vyráběné teplo, venkovní teplota, patrona a režim čerpadla. Při poruše viz [Poruchy a upozornění](#poruchy-a-upozornění).
 - **Příkon a COP** – jakmile je k dispozici měření spotřeby. COP se barví podle toho, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C) a pod hodnotami je to napsané i slovy. Bez měření spotřeby jsou pole jen ztlumená.
 - **Vrt** – teplota solanky do vrtu a z vrtu.
 - **Nádrž** – teplota nahoře a dole.
-- **Teplá voda** – vpravo u nadpisu stav, co se s vodou právě děje (**ohřev**, **cirkulace**, **ohřev + cirkulace**, nebo šedé **v klidu**), uprostřed aktuální a cílová teplota (teď / cíl) a dole dvě dlaždice: **Režim** (úsporný / normální / komfort / vlastní) a **Extra ohřev** (vypnuto nebo na kolik hodin).
-- **Radiátory** – teplota do radiátorů, zpátečka, teplota doma a kolik hlavic chce teplo (X z N). Dole dlaždice **Režim topení** se stavem topného okruhu v čerpadle: Normální, Noční útlum (modře), Dovolená se zbývajícími dny (oranžově), Vypnuto. Na rozdíl od teplé vody se tu nic nepřepíná, proto dlaždice nemá ▾.
+- **Teplá voda** – vpravo u nadpisu stav, co se s vodou právě děje (viz [Stavy](#stavy)), uprostřed aktuální a cílová teplota (teď / cíl) a dole dvě dlaždice: **Režim** (úsporný / normální / komfort / vlastní) a **Extra ohřev** (vypnuto nebo na kolik hodin).
+- **Radiátory** – vpravo u nadpisu stav (viz [Stavy](#stavy)), teplota do radiátorů, zpátečka, teplota doma a kolik hlavic chce teplo (X z N). Dole dlaždice **Režim topení** se stavem topného okruhu v čerpadle: Normální, Noční útlum (modře), Dovolená se zbývajícími dny (tyrkysově), Vypnuto. Na rozdíl od teplé vody se tu nic nepřepíná, proto dlaždice nemá ▾.
 
-Obě sekce mají stejnou stavbu na počítači i na telefonu: nahoře stav, uprostřed hodnoty, dole dlaždice s nastavením.
+Obě sekce mají stejnou stavbu na počítači i na telefonu: nahoře název a stav, uprostřed hodnoty, dole dlaždice s nastavením.
 - **Kompresor běžel / počet startů** – jak dlouho dnes kompresor běžel a kolikrát startoval.
+
+## Stavy
+
+U každého bloku je vpravo od nadpisu krátký stav. Barva říká, co se děje: **oranžová** topí nebo ohřívá, **sytě oranžová** elektrická patrona, **tyrkysová** dovolená, **modrá** noční útlum, **žlutá** čeká na teplou vodu, **červená** porucha, **šedá** nic se neděje. Tak je na první pohled vidět, kam právě teplo jde.
+
+| Blok | Stav | Kdy |
+|---|---|---|
+| Tepelné čerpadlo | **ohřev vody** | kompresor ohřívá teplou vodu (horní část nádrže) |
+| | **topení** | kompresor topí do radiátorů |
+| | **dotápí** | běží kompresor i elektrická patrona |
+| | **patrona** | topí jen elektrická patrona |
+| | **start** | kompresor se rozbíhá |
+| | **temperuje** | dovolená, ale čerpadlo drží dům na snížené teplotě |
+| | **dovolená** | dovolená a čerpadlo nic nedělá |
+| | **v klidu** | nic není potřeba |
+| | **vypnuto** / **porucha** / **bez spojení** | režim čerpadla vypnutý / alarm / ESP neodpovídá |
+| Teplá voda | **ohřívá se** | čerpadlo ohřívá vodu |
+| | **extra ohřev** | běží extra ohřev teplé vody |
+| | **cirkulace** | běží cirkulace teplé vody |
+| | **natopeno** | voda se neohřívá, čerpadlo ji drží v teplotě, kterou si samo hlídá |
+| | **pauza** | dovolená – čerpadlo vodu neohřívá |
+| Radiátory | **topení** | hlavice chtějí teplo a do radiátorů jde teplá voda |
+| | **náběh** | hlavice chtějí teplo, ale voda je zatím studená (obvykle čerpadlo dohřívá teplou vodu); blok dostane žlutý rámeček |
+| | **útlum** | dovolená (tyrkysově) nebo noční útlum (modře) |
+| | **v klidu** | žádná hlavice teplo nechce |
+| | **vypnuto** | topení je v čerpadle vypnuté |
+
+Mírně delší stav se zmenší, aby se vešel vedle nadpisu; když by se nevešel vůbec, ukáže se vpravo o řádek níž.
+
+<p>
+<img src="images/stavy-v1.9.0.png" width="600" alt="Stavy na počítači – čerpadlo ohřívá vodu, radiátory mají náběh">
+<img src="images/stavy-mobil-v1.9.0.png" width="420" alt="Stavy na telefonu – ohřev vody a dovolená">
+</p>
 
 ### Ovládání přímo na kartě
 
@@ -34,7 +67,7 @@ Když je sloupec užší než 560 px, karta se sama přeskládá na výšku. Tep
 ## Poruchy a upozornění
 
 - **Porucha čerpadla** – nad kartou se objeví kompaktní pruh v červeném rámečku: konkrétní porucha (např. „PORUCHA Vysoký tlak“, „PORUCHY Nízký průtok solanky, nízká teplota solanky“), od kdy a jak dlouho trvá („od 10:33 · trvá 42 min“) a vpravo tlačítko **Resetovat alarm**. Reset se potvrzuje v okně (Resetovat / Zrušit). Box čerpadla se orámuje červeně. Vadné čidlo se ukáže oranžově jako „UPOZORNĚNÍ“. Když text poruchy není k dispozici (bez senzoru `fault`), ukáže se počet alarmů a výzva podívat se na displej v kotelně.
-- **Studená voda do radiátorů** – když hlavice chtějí teplo, ale voda do radiátorů je studená, panel Radiátory dostane žlutý rámeček, u nadpisu nápis „⚠ studená voda“ a teplota do radiátorů zmodrá. Velikost panelu se nemění. Proč je voda studená, bývá vidět vedle u teplé vody – typicky „ohřev“, kdy čerpadlo zrovna ohřívá vodu v nádrži a radiátory počkají.
+- **Studená voda do radiátorů** – když hlavice chtějí teplo, ale voda do radiátorů je studená, panel Radiátory dostane žlutý rámeček, u nadpisu žlutý stav **náběh** a teplota do radiátorů zmodrá. Velikost panelu se nemění. Proč je voda studená, bývá vidět vedle u teplé vody – typicky „ohřívá se“, kdy čerpadlo zrovna ohřívá vodu v nádrži a radiátory počkají.
 
 <p>
 <img src="images/porucha-v1.8.1.jpg" width="600" alt="Porucha, dovolená a studená voda na počítači">
@@ -123,8 +156,8 @@ tap_actions:
 | `heads` | `sensor.topeni_hlavice_potrebuji_teplo` | počet hlavic, které chtějí teplo (jen když nejsou vybrané `climates`) |
 | `water_ok` | `binary_sensor.topeni_radiatory_maji_teplou_vodu` | voda do radiátorů je dost teplá |
 | `room` | `sensor.prumerna_teplota_doma` | teplota doma |
-| `circuit` / `vac_days` | `sensor.tepelne_cerpadlo_topny_okruh` / `number.tepelne_cerpadlo_dovolena_pocet_dni` | dlaždice Režim topení u radiátorů: stav topného okruhu a zbývající dny dovolené |
-| `status` | `sensor.tepelne_cerpadlo_prehled` | text stavu |
+| `circuit` / `vac_days` | `sensor.tepelne_cerpadlo_topny_okruh` / `number.tepelne_cerpadlo_dovolena_pocet_dni` | stav topného okruhu (dovolená, noční útlum, vypnuto) pro stavy a dlaždici Režim topení, zbývající dny dovolené |
+| `status` | `sensor.tepelne_cerpadlo_prehled` | text stavu – karta z něj pozná start, vypnuto, poruchu a výpadek spojení |
 | `running` | `binary_sensor.tepelne_cerpadlo_kompresor_bezi` | kompresor běží |
 | `hp_mode` | `select.tepelne_cerpadlo_rezim_topeni` | režim čerpadla |
 | `thermal` / `outside` | `sensor.tepelne_cerpadlo_tepelny_vykon_tc` / `..._venkovni_teplota` | tepelný výkon (kW), venku |
