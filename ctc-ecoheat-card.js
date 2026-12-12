@@ -477,11 +477,11 @@ class CtcEcoHeatCard extends HTMLElement {
   ${this.pipe("M440 620 L440 550", tcol(this.num("rad_return")), d.radRun)}
   <rect x="10" y="10" width="580" height="282" rx="20" class="box" stroke="${d.border}" stroke-width="${d.alarm ? 3 : 1.5}"/>
   ${this.hd4(d, "hp", 30, 52, 572, "Tepelné čerpadlo")}
-  ${this.fan(92, 158, 0.95, d.run)}
-  ${this.val(190, 110, "TEPLO", this.f("thermal", 1, " kW"), null, e.thermal, false, false, 195)}
-  ${this.val(400, 110, "VENKU", this.f("outside"), tcol(this.num("outside")), e.outside, false, false, 175)}
-  ${this.val(190, 170, "PŘÍKON", d.powerTxt, null, e.power, false, !d.meter, 195)}
-  ${this.val(400, 170, "COP", d.copNow != null ? num1(d.copNow) : "–", d.rNow ? d.rNow.c : null, e.cop, false, !d.meter, 175)}
+  ${this.fan(92, 150, 0.95, d.run)}
+  ${this.val(190, 94, "TEPLO", this.f("thermal", 1, " kW"), null, e.thermal, false, false, 195)}
+  ${this.val(400, 94, "VENKU", this.f("outside"), tcol(this.num("outside")), e.outside, false, false, 175)}
+  ${this.val(190, 160, "PŘÍKON", d.powerTxt, null, e.power, false, !d.meter, 195)}
+  ${this.val(400, 160, "COP", d.copNow != null ? num1(d.copNow) : "–", d.rNow ? d.rNow.c : null, e.cop, false, !d.meter, 175)}
   <text x="300" y="224" class="xs" text-anchor="middle" fill="${d.effCol}" style="text-anchor:middle">${esc(d.effTxt)}</text>
   <g data-e="${e.aux_power}" class="tap"><rect x="30" y="236" width="250" height="44" rx="14" fill="${d.aux ? "rgba(229,57,53,.35)" : "rgba(127,127,127,.12)"}"/><text x="155" y="264" class="ct">${esc(this.auxTxt(d))}</text></g>
   ${this.chip(292, 236, 284, "Režim čerpadla: " + (this.st("hp_mode") || "–"), e.hp_mode, true)}

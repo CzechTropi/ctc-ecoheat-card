@@ -2,7 +2,7 @@
 
 Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400** (země/voda) čtené přes ESPHome + Modbus. Česky, bez závislostí, s vizuálním editorem. Na počítači se rozloží na šířku, na telefonu na výšku – vždy celá na jedné obrazovce.
 
-![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.8.1.gif)
+![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.9.0.gif)
 
 Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, vrtule se točí, když běží kompresor. Trubky, kterými nic neteče, jsou šedé.
 
@@ -56,13 +56,13 @@ Mírně delší stav se zmenší, aby se vešel vedle nadpisu; když by se neve�
 - Tlačítka a dlaždice s **▾** (režim čerpadla, režim teplé vody, extra ohřev) se po klepnutí rozbalí přímo do seznamu voleb, výběr se hned nastaví. Když pod tlačítkem není místo, menu vyjede nahoru. Dlaždice bez ▾ (režim topení) jen ukazuje stav.
 - Klepnutí na hodnotu otevře její detail s grafem, nebo akci podle nastavení (viz níže).
 
-![Rozbalovací menu](images/menu-v1.8.1.gif)
+![Rozbalovací menu](images/menu-v1.9.0.jpg)
 
 ### Na telefonu
 
 Když je sloupec užší než 560 px, karta se sama přeskládá na výšku. Teplá voda a Radiátory jsou vedle sebe, dlaždice s nastavením jsou dost velké na ovládání prstem. Karta nikdy není vyšší než okno prohlížeče a hodnota, která by se nevešla do svého místa (třeba 14,1 kW při rozběhu kompresoru), se sama zmenší.
 
-<img src="images/mobil-v1.8.jpg" width="320" alt="CTC EcoHeat Card na telefonu">
+<img src="images/mobil-v1.9.0.jpg" width="320" alt="CTC EcoHeat Card na telefonu">
 
 ## Poruchy a upozornění
 
@@ -70,8 +70,8 @@ Když je sloupec užší než 560 px, karta se sama přeskládá na výšku. Tep
 - **Studená voda do radiátorů** – když hlavice chtějí teplo, ale voda do radiátorů je studená, panel Radiátory dostane žlutý rámeček, u nadpisu žlutý stav **náběh** a teplota do radiátorů zmodrá. Velikost panelu se nemění. Proč je voda studená, bývá vidět vedle u teplé vody – typicky „ohřívá se“, kdy čerpadlo zrovna ohřívá vodu v nádrži a radiátory počkají.
 
 <p>
-<img src="images/porucha-v1.8.1.jpg" width="600" alt="Porucha, dovolená a studená voda na počítači">
-<img src="images/porucha-mobil-v1.8.jpg" width="240" alt="Porucha, dovolená a studená voda na telefonu">
+<img src="images/porucha-v1.9.0.jpg" width="600" alt="Porucha, dovolená a studená voda na počítači">
+<img src="images/porucha-mobil-v1.9.0.jpg" width="240" alt="Porucha, dovolená a studená voda na telefonu">
 </p>
 
 ### Text poruchy z ESPHome
