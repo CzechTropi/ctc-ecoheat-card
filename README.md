@@ -10,7 +10,7 @@ Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400**
 - **Příkon a COP** – jakmile je k dispozici měření spotřeby. COP se barví podle toho, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C) a pod hodnotami je to napsané i slovy. Bez měření spotřeby jsou pole jen ztlumená.
 - **Vrt** – teplota solanky do vrtu a z vrtu.
 - **Nádrž** – teplota nahoře a dole.
-- **Teplá voda** – aktuální a cílová teplota, režim a extra ohřev. Když ji čerpadlo právě ohřívá, objeví se „🔥 právě se ohřívá“.
+- **Teplá voda** – aktuální a cílová teplota, režim a extra ohřev. Když ji čerpadlo právě ohřívá, objeví se „právě se ohřívá“, když běží cirkulace, „cirkulace běží“.
 - **Radiátory** – teplota do radiátorů, zpátečka, požadovaná teplota, teplota doma, kolik hlavic chce teplo a stav topení v čerpadle (normálně / noční útlum / dovolená se zbývajícími dny / vypnuto). Když hlavice chtějí teplo, ale voda je studená, objeví se varování.
 - **Kompresor běžel / počet startů** – jak dlouho dnes kompresor běžel a kolikrát startoval.
 
