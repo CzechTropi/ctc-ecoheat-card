@@ -11,7 +11,7 @@ Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400**
 - **Vrt** – teplota solanky do vrtu a z vrtu.
 - **Nádrž** – teplota nahoře a dole.
 - **Teplá voda** – aktuální a cílová teplota, režim a extra ohřev. Když ji čerpadlo právě ohřívá, objeví se „🔥 právě se ohřívá“.
-- **Radiátory** – teplota do radiátorů, zpátečka, požadovaná teplota, teplota doma, kolik hlavic chce teplo a režim domu. Když hlavice chtějí teplo, ale voda je studená, objeví se varování.
+- **Radiátory** – teplota do radiátorů, zpátečka, požadovaná teplota, teplota doma, kolik hlavic chce teplo a stav topení v čerpadle (normálně / noční útlum / dovolená se zbývajícími dny / vypnuto). Když hlavice chtějí teplo, ale voda je studená, objeví se varování.
 - **Dnes** – jak dlouho dnes kompresor běžel a kolikrát startoval.
 
 ### Tok vody
@@ -22,14 +22,14 @@ Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku. 
 
 ### Ovládání přímo na kartě
 
-- Tlačítka s **▾** (režim čerpadla, režim teplé vody, režim domu, extra ohřev) se po klepnutí rozbalí přímo do seznamu voleb, výběr se hned nastaví. Když pod tlačítkem není místo, menu vyjede nahoru.
+- Tlačítka s **▾** (režim čerpadla, režim teplé vody, extra ohřev) se po klepnutí rozbalí přímo do seznamu voleb, výběr se hned nastaví. Když pod tlačítkem není místo, menu vyjede nahoru.
 - Klepnutí na hodnotu otevře její detail s grafem, nebo akci podle nastavení (viz níže).
 
 ![Rozbalovací menu](images/menu.gif)
 
 ### Telefon
 
-V úzkém sloupci se karta přeskládá na výšku a vejde se celá na obrazovku telefonu. Ve spodním řádku je dnešní běh, počet startů a průměrná délka jednoho běhu (zelená ≥ 15 min, oranžová 6–15 min, červená < 6 min). Karta také nikdy není vyšší než okno prohlížeče.
+V úzkém sloupci se karta přeskládá na výšku a vejde se celá na obrazovku telefonu. Ve spodním řádku je dnešní běh, počet startů a průměrná délka jednoho běhu (zelená ≥ 15 min, oranžová 6–15 min, červená < 6 min). Karta také nikdy není vyšší než okno prohlížeče. Hodnota, která by se nevešla do svého sloupce (třeba 14,1 kW při rozběhu kompresoru), se sama zmenší.
 
 <p>
 <img src="images/mobil.jpg" width="300" alt="CTC EcoHeat Card na telefonu">
@@ -77,7 +77,8 @@ tap_actions:
 | `climates` | – | seznam termostatů pro počítání hlavic |
 | `heads` | `sensor.topeni_hlavice_potrebuji_teplo` | počet hlavic, které chtějí teplo (jen když nejsou vybrané `climates`) |
 | `water_ok` | `binary_sensor.topeni_radiatory_maji_teplou_vodu` | voda do radiátorů je dost teplá |
-| `room` / `house_mode` | `sensor.prumerna_teplota_doma` / `input_select.rezim_topeni` | teplota a režim domu |
+| `room` | `sensor.prumerna_teplota_doma` | teplota doma |
+| `circuit` / `vac_days` | `sensor.tepelne_cerpadlo_topny_okruh` / `number.tepelne_cerpadlo_dovolena_pocet_dni` | stav topného okruhu a počet dní dovolené (klepnutím se otevře) |
 | `status` | `sensor.tepelne_cerpadlo_prehled` | text stavu |
 | `running` | `binary_sensor.tepelne_cerpadlo_kompresor_bezi` | kompresor běží |
 | `hp_mode` | `select.tepelne_cerpadlo_rezim_topeni` | režim čerpadla |
