@@ -1,24 +1,20 @@
 # CTC EcoHeat Card
 
-Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400** (země/voda) čtené přes ESPHome + Modbus. Česky, bez závislostí, s vizuálním editorem.
+Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400** (země/voda) čtené přes ESPHome + Modbus. Česky, bez závislostí, s vizuálním editorem. Na počítači se rozloží na šířku, na telefonu na výšku – vždy celá na jedné obrazovce.
 
-![CTC EcoHeat Card na počítači](images/desktop-v1.7.jpg)
+![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.7.gif)
+
+Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, vrtule se točí, když běží kompresor. Trubky, kterými nic neteče, jsou šedé.
 
 ## Co ukazuje
 
-- **Tepelné čerpadlo** – co právě dělá, vyráběné teplo, venkovní teplota, patrona a režim čerpadla. Vrtule se točí, když běží kompresor. Při poruše viz [Poruchy a upozornění](#poruchy-a-upozornění).
+- **Tepelné čerpadlo** – co právě dělá, vyráběné teplo, venkovní teplota, patrona a režim čerpadla. Při poruše viz [Poruchy a upozornění](#poruchy-a-upozornění).
 - **Příkon a COP** – jakmile je k dispozici měření spotřeby. COP se barví podle toho, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C) a pod hodnotami je to napsané i slovy. Bez měření spotřeby jsou pole jen ztlumená.
 - **Vrt** – teplota solanky do vrtu a z vrtu.
 - **Nádrž** – teplota nahoře a dole.
 - **Teplá voda** – aktuální a cílová teplota (teď / cíl) a dva řádky nastavení: **Režim** (úsporný / normální / komfort / vlastní) a **Extra ohřev** (vypnuto nebo na kolik hodin). Stav ukazuje, co se s vodou právě děje: **Ohřev**, **Cirkulace**, **Ohřev + cirkulace**, nebo šedé **V klidu**.
 - **Radiátory** – teplota do radiátorů, zpátečka, teplota doma a kolik hlavic chce teplo (X z N). Řádek **Režim** vždy ukazuje stav topného okruhu v čerpadle: Normální, Noční útlum (modře), Dovolená se zbývajícími dny (oranžově), Vypnuto. Na rozdíl od teplé vody se tu nic nepřepíná, proto řádek nemá ▾.
 - **Kompresor běžel / počet startů** – jak dlouho dnes kompresor běžel a kolikrát startoval.
-
-### Tok vody
-
-Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku. Trubky, kterými nic neteče, jsou šedé.
-
-![Animace toku vody](images/animace-v1.7.gif)
 
 ### Ovládání přímo na kartě
 
@@ -27,14 +23,11 @@ Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku. 
 
 ![Rozbalovací menu](images/menu-v1.7.gif)
 
-### Telefon
+### Na telefonu
 
-V úzkém sloupci se karta přeskládá na výšku a vejde se celá na obrazovku telefonu. Teplá voda a Radiátory jsou vedle sebe se stejnou stavbou: nahoře u nadpisu stav (ohřev / cirkulace, studená voda), uprostřed hodnoty, dole nastavení a režim. Karta také nikdy není vyšší než okno prohlížeče. Hodnota, která by se nevešla do svého místa (třeba 14,1 kW při rozběhu kompresoru), se sama zmenší.
+Když je sloupec užší než 560 px, karta se sama přeskládá na výšku. Teplá voda a Radiátory jsou vedle sebe se stejnou stavbou: nahoře u nadpisu stav (ohřev / cirkulace, studená voda), uprostřed hodnoty, dole nastavení a režim. Karta nikdy není vyšší než okno prohlížeče a hodnota, která by se nevešla do svého místa (třeba 14,1 kW při rozběhu kompresoru), se sama zmenší.
 
-<p>
-<img src="images/mobil-v1.7.jpg" width="300" alt="CTC EcoHeat Card na telefonu">
-<img src="images/mobil-v1.7.gif" width="300" alt="Animace na telefonu">
-</p>
+<img src="images/mobil-v1.7.jpg" width="320" alt="CTC EcoHeat Card na telefonu">
 
 ## Poruchy a upozornění
 
