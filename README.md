@@ -12,7 +12,7 @@ Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400**
 - **Nádrž** – teplota nahoře a dole.
 - **Teplá voda** – aktuální a cílová teplota, režim a extra ohřev. Když ji čerpadlo právě ohřívá, objeví se „🔥 právě se ohřívá“.
 - **Radiátory** – teplota do radiátorů, zpátečka, požadovaná teplota, teplota doma, kolik hlavic chce teplo a režim domu. Když hlavice chtějí teplo, ale voda je studená, objeví se varování.
-- **Dnes** – jak dlouho čerpadlo běželo, kolikrát startovalo a denní účinnost (COP) s barevným hodnocením.
+- **Dnes** – jak dlouho dnes kompresor běžel a kolikrát startoval.
 
 ### Tok vody
 
@@ -22,16 +22,19 @@ Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku. 
 
 ### Ovládání přímo na kartě
 
-- Tlačítka s **▾** (režim čerpadla, režim teplé vody, režim domu, extra ohřev) otevřou rozbalovací menu přímo na kartě, výběr se hned nastaví.
+- Tlačítka s **▾** (režim čerpadla, režim teplé vody, režim domu, extra ohřev) se po klepnutí rozbalí přímo do seznamu voleb, výběr se hned nastaví. Když pod tlačítkem není místo, menu vyjede nahoru.
 - Klepnutí na hodnotu otevře její detail s grafem, nebo akci podle nastavení (viz níže).
 
-![Rozbalovací menu](images/menu.jpg)
+![Rozbalovací menu](images/menu.gif)
 
 ### Telefon
 
-V úzkém sloupci se karta přeskládá na výšku a vejde se celá na obrazovku telefonu. Karta také nikdy není vyšší než okno prohlížeče.
+V úzkém sloupci se karta přeskládá na výšku a vejde se celá na obrazovku telefonu. Ve spodním řádku je dnešní běh, počet startů a průměrná délka jednoho běhu (zelená ≥ 15 min, oranžová 6–15 min, červená < 6 min). Karta také nikdy není vyšší než okno prohlížeče.
 
-<img src="images/mobil.jpg" width="360" alt="CTC EcoHeat Card na telefonu">
+<p>
+<img src="images/mobil.jpg" width="300" alt="CTC EcoHeat Card na telefonu">
+<img src="images/mobil.gif" width="300" alt="Animace na telefonu">
+</p>
 
 ## Instalace
 
@@ -104,6 +107,12 @@ Klepnutí na hodnotu standardně otevře její detail. V editoru jde změnit akc
 | `runtime` | dnešní běh a starty |
 
 V YAML jde nastavit akci pro jakoukoli hodnotu podle klíče z tabulky výše (`tank_top`, `brine_in`, `rad_flow`, …). Podporované akce jsou stejné jako jinde v HA: `more-info`, `navigate`, `url`, `perform-action`, `none`. Tlačítka s ▾ vždy otevírají rozbalovací menu.
+
+### Další volby
+
+| Klíč | Hodnoty | Význam |
+|---|---|---|
+| `menu_style` | `e` (výchozí), `a`, `b`, `c`, `d` | vzhled rozbalovacího menu: `e` vyjede z tlačítka, `a` seznam pod tlačítkem, `b` přepínač, `c` okno uprostřed karty, `d` seznam s nadpisem |
 
 ## Pro jaká čerpadla
 

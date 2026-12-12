@@ -71,7 +71,7 @@ class CtcEcoHeatCard extends HTMLElement {
         this._closeMenu();
         const g = path.find((n) => n.dataset && n.dataset.e);
         if (!g) return;
-        if (g.dataset.menu && this._openMenu(g.dataset.e, ev)) return;
+        if (g.dataset.menu && this._openMenu(g.dataset.e, ev, g)) return;
         this._tap(g.dataset.e);
       });
     }
@@ -127,7 +127,7 @@ class CtcEcoHeatCard extends HTMLElement {
     }
   }
   _closeMenu() { const m = this.shadowRoot.querySelector(".menu"); if (m) { m.remove(); if (this._pending) this._render(); } }
-  _openMenu(id, ev) {
+  _openMenu(id, ev, g) {
     const st = this._hass.states[id]; if (!st) return false;
     const dom = id.split(".")[0];
     let opts;
@@ -137,16 +137,49 @@ class CtcEcoHeatCard extends HTMLElement {
       opts = [0, 1, 2, 3, 4, 6, 8, 12].filter((v) => v >= mn && v <= mx).map((v) => ({ v, t: v === 0 ? "Vypnuto" : v + " h", cur: v === cur }));
     } else return false;
     if (!opts.length) return false;
+    const key = Object.keys(this._e).find((k) => this._e[k] === id);
+    const title = { hp_mode: "Režim čerpadla", dhw_mode: "Režim teplé vody", house_mode: "Režim domu", extra: "Extra ohřev teplé vody" }[key] || "";
+    const style = this._config.menu_style || "e";
     const card = this.shadowRoot.querySelector("ha-card"), r = card.getBoundingClientRect();
+    const gr = (g.querySelector("rect") || g).getBoundingClientRect();
     const m = document.createElement("div");
-    m.className = "menu";
-    m.innerHTML = opts.map((o, i) => `<button data-i="${i}" class="${o.cur ? "cur" : ""}">${o.cur ? "✓ " : ""}${esc(o.t)}</button>`).join("");
+    m.className = "menu m-" + style;
+    const btns = opts.map((o, i) => `<button data-i="${i}" class="${o.cur ? "cur" : ""}"><span class="mk"></span>${esc(o.t)}</button>`).join("");
+    if (style === "c") m.innerHTML = `<div class="dlg"><div class="dt">${esc(title)}</div>${btns}<button class="x" data-x="1">Zrušit</button></div>`;
+    else if (style === "d") m.innerHTML = `<div class="dt">${esc(title)}</div>${btns}`;
+    else if (style === "e") {
+      const lbl = (g.querySelector("text") || {}).textContent || "";
+      m.innerHTML = `<div class="hd">${esc(lbl.replace(" ▾", ""))} <span>▴</span></div><div class="ls">${btns}</div>`;
+    }
+    else m.innerHTML = btns;
     card.appendChild(m);
-    const mw = m.offsetWidth, mh = m.offsetHeight;
-    m.style.left = Math.max(6, Math.min(ev.clientX - r.left - mw / 2, r.width - mw - 6)) + "px";
-    m.style.top = Math.max(6, Math.min(ev.clientY - r.top + 14, r.height - mh - 6)) + "px";
+    if (style === "e") {
+      const fs = parseFloat(getComputedStyle(g.querySelector("text")).fontSize) * (gr.height / (this._P ? 44 : 36)) / ((this._P ? 19 : 15) / (this._P ? 19 : 15));
+      m.style.width = gr.width + "px";
+      m.querySelector(".hd").style.height = gr.height + "px";
+      m.querySelector(".hd").style.fontSize = Math.max(12, gr.height * 0.4) + "px";
+      m.style.borderRadius = gr.height / 2 + "px";
+      m.querySelectorAll(".ls button").forEach((b) => (b.style.fontSize = Math.max(13, gr.height * 0.42) + "px"));
+      const h = m.offsetHeight;
+      let top = gr.top - r.top, up = false;
+      if (top + h > r.height - 4) { up = true; m.classList.add("up"); top = gr.bottom - r.top - h; }
+      m.style.left = gr.left - r.left + "px";
+      m.style.top = Math.max(4, top) + "px";
+    } else if (style !== "c") {
+      const mw = m.offsetWidth, mh = m.offsetHeight;
+      let left, top;
+      if (style === "b") { left = gr.left - r.left + gr.width / 2 - mw / 2; top = gr.top - r.top + gr.height / 2 - mh / 2; }
+      else { if (style === "a") m.style.width = Math.max(gr.width, 160) + "px"; left = gr.left - r.left; top = gr.bottom - r.top + 6; }
+      const w2 = m.offsetWidth, h2 = m.offsetHeight;
+      if (top + h2 > r.height - 6) top = gr.top - r.top - h2 - 6;
+      m.style.left = Math.max(6, Math.min(left, r.width - w2 - 6)) + "px";
+      m.style.top = Math.max(6, top) + "px";
+    }
     m.addEventListener("click", (e2) => {
-      const b = e2.target.closest("button"); if (!b) return;
+      const b = e2.target.closest("button");
+      if (e2.target.closest(".hd")) { this._closeMenu(); return; }
+      if (!b) { if (style === "c" && e2.target === m) this._closeMenu(); return; }
+      if (b.dataset.x) { this._closeMenu(); return; }
       const o = opts[+b.dataset.i];
       if (dom === "select" || dom === "input_select") this._hass.callService(dom, "select_option", { entity_id: id, option: o.v });
       else this._hass.callService(dom, "set_value", { entity_id: id, value: o.v });
@@ -178,6 +211,10 @@ class CtcEcoHeatCard extends HTMLElement {
     d.extra = this.num("extra") || 0;
     const rt = this.num("runtime") || 0;
     d.rtTxt = `${Math.floor(rt)} h ${Math.round((rt * 60) % 60)} min`;
+    const stc = this.num("starts");
+    d.avgRun = stc > 0 ? (rt * 60) / stc : null;
+    d.cyc = d.avgRun == null ? null : d.avgRun >= 15 ? { t: "dlouhé běhy – v pořádku", s: "v pořádku", c: "#43a047" } : d.avgRun >= 6 ? { t: "kratší běhy", s: "kratší", c: "#ffa726" } : { t: "velmi krátké běhy", s: "krátké", c: "#e53935" };
+    d.avgTxt = d.avgRun == null ? "–" : d.avgRun >= 60 ? `${Math.floor(d.avgRun / 60)} h ${Math.round(d.avgRun % 60)} min` : `${Math.round(d.avgRun)} min`;
     // měření spotřeby
     d.meter = this.has("power");
     const p = this.num("power");
@@ -222,6 +259,9 @@ class CtcEcoHeatCard extends HTMLElement {
   val(x, y, label, txt, color, ent, big, dim) {
     return `<g data-e="${ent}" class="tap"${dim ? ' opacity=".45"' : ""}><text x="${x}" y="${y}" class="lb">${label}</text><text x="${x}" y="${y + (big ? 36 : 30) + (this._P ? 4 : 0)}" class="${big ? "vb" : "v"}" fill="${color || "var(--primary-text-color)"}">${esc(txt)}</text></g>`;
   }
+  valc(x, y, label, txt, color, ent, big, dim) {
+    return `<g data-e="${ent}" class="tap"${dim ? ' opacity=".45"' : ""}><text x="${x}" y="${y}" class="lb" text-anchor="middle" style="text-anchor:middle">${label}</text><text x="${x}" y="${y + (big ? 36 : 30) + (this._P ? 4 : 0)}" class="${big ? "vb" : "v"}" text-anchor="middle" style="text-anchor:middle" fill="${color || "var(--primary-text-color)"}">${esc(txt)}</text></g>`;
+  }
   fan(x, y, s, run) {
     let b = "";
     for (const a of [0, 120, 240]) b += `<path d="M0 0 C -3 -24, 16 -36, 26 -24 C 22 -12, 10 -4, 0 0 Z" transform="rotate(${a})" fill="${run ? "#ffa726" : "#78909c"}"/>`;
@@ -243,9 +283,9 @@ class CtcEcoHeatCard extends HTMLElement {
   ${this.pipe("M150 340 L150 495 L200 495 L200 340", "#26c6da", d.brineRun)}
   ${this.pipe("M320 110 L460 110", tcol(this.num("hp_out")), d.run)}
   ${this.pipe("M460 300 L320 300", tcol(this.num("hp_in")), d.run)}
-  ${this.pipe("M560 110 L640 110", tcol(d.tTop), d.circ, true)}
-  ${this.pipe("M560 257 L640 257", tcol(this.num("rad_flow")), d.radRun)}
-  ${this.pipe("M640 357 L560 357", tcol(this.num("rad_return")), d.radRun)}
+  ${this.pipe("M560 105 L640 105", tcol(d.tTop), d.circ, true)}
+  ${this.pipe("M560 252 L640 252", tcol(this.num("rad_flow")), d.radRun)}
+  ${this.pipe("M640 342 L560 342", tcol(this.num("rad_return")), d.radRun)}
   <!-- vrt -->
   <text x="36" y="402" class="tkt">VRT</text>
   ${this.pill(80, 455, this.f("brine_out"), tcol(this.num("brine_out")), e.brine_out)}
@@ -270,27 +310,26 @@ class CtcEcoHeatCard extends HTMLElement {
   <text x="510" y="72" class="tkt" text-anchor="middle">NÁDRŽ</text>
   <g data-e="${e.tank_top}" class="tap"><text x="510" y="108" class="tk" text-anchor="middle">nahoře</text><text x="510" y="136" class="v tv" text-anchor="middle" fill="#fff">${this.f("tank_top")}</text></g>
   <g data-e="${e.tank_bottom}" class="tap"><text x="510" y="305" class="tk" text-anchor="middle">dole</text><text x="510" y="333" class="v tv" text-anchor="middle" fill="#fff">${this.f("tank_bottom")}</text></g>
-  <!-- teplá voda -->
-  <rect x="640" y="20" width="344" height="180" rx="18" class="box" stroke="var(--divider-color,#444)" stroke-width="1.5"/>
+  <rect x="640" y="20" width="344" height="170" rx="18" class="box" stroke="var(--divider-color,#444)" stroke-width="1.5"/>
   <text x="660" y="56" class="tt">Teplá voda</text>
   ${this.chip(790, 32, 180, "Režim: " + (this.st("dhw_mode") || "–"), e.dhw_mode)}
   ${this.val(660, 90, "TEĎ", this.f("tank_top"), tcol(d.tTop), e.tank_top, true)}
-  ${this.val(785, 90, "CÍL", this.f("dhw_target", 0), null, e.dhw_target, true)}
-  <text x="660" y="182" class="sm">${this.dhwTxt(d)}</text>
-  ${this.chip(790, 148, 180, d.extra > 0 ? "Extra: " + num1(d.extra, 1).replace(",0", "") + " h" : "Extra ohřev", e.extra, d.extra > 0)}
-  <!-- radiátory -->
-  <rect x="640" y="215" width="344" height="185" rx="18" class="box" stroke="var(--divider-color,#444)" stroke-width="1.5"/>
-  <text x="660" y="251" class="tt">Radiátory</text>
-  ${this.chip(790, 227, 180, "Dům: " + (this.st("house_mode") || "–"), e.house_mode)}
-  ${this.val(660, 288, "DO RADIÁTORŮ", this.f("rad_flow"), tcol(this.num("rad_flow")), e.rad_flow)}
-  ${this.val(785, 288, "ZPÁTEČKA", this.f("rad_return"), tcol(this.num("rad_return")), e.rad_return)}
-  ${this.val(895, 288, "MÁ BÝT", this.f("rad_target"), null, e.rad_target)}
-  ${this.val(660, 346, "DOMA", this.f("room"), null, e.room)}
-  ${this.val(785, 346, "HLAVICE CHTĚJÍ TEPLO", d.heads == null ? "–" : (d.headsTotal != null ? `${d.heads} z ${d.headsTotal}` : `${d.heads}`), d.heads > 0 ? "#ff7043" : null, e.heads)}
-  ${d.waterLow ? `<text x="660" y="394" class="xs" fill="#ffca28">⚠ voda do radiátorů je studená</text>` : ""}
-  <!-- dnes -->
-  ${this.chip(370, 416, 300, "Dnes běželo " + d.rtTxt + " · " + (this.num("starts") ?? "–") + "× start", e.runtime, false, false)}
-  ${d.copDay != null ? this.chip(684, 416, 300, "Účinnost dnes: COP " + num1(d.copDay) + " · " + d.rDay.t, e.elec_today, false, false, d.rDay.c) : ""}
+  ${this.val(780, 90, "CÍL", this.f("dhw_target", 0), null, e.dhw_target, true)}
+  ${this.chip(790, 142, 180, d.extra > 0 ? "Extra: " + num1(d.extra, 1).replace(",0", "") + " h" : "Extra ohřev", e.extra, d.extra > 0)}
+  ${this.dhwTxt(d) ? `<text x="660" y="172" class="xs" style="fill:#ffa726">${this.dhwTxt(d)}</text>` : ""}
+  <rect x="640" y="205" width="344" height="185" rx="18" class="box" stroke="var(--divider-color,#444)" stroke-width="1.5"/>
+  <text x="660" y="241" class="tt">Radiátory</text>
+  ${this.chip(790, 217, 180, "Dům: " + (this.st("house_mode") || "–"), e.house_mode)}
+  ${this.valc(697, 277, "DO RADIÁTORŮ", this.f("rad_flow"), tcol(this.num("rad_flow")), e.rad_flow)}
+  ${this.valc(812, 277, "ZPÁTEČKA", this.f("rad_return"), tcol(this.num("rad_return")), e.rad_return)}
+  ${this.valc(927, 277, "MÁ BÝT", this.f("rad_target"), null, e.rad_target)}
+  ${this.valc(697, 335, "DOMA", this.f("room"), null, e.room)}
+  ${this.valc(870, 335, "HLAVICE CHTĚJÍ TEPLO", (d.heads == null ? "–" : (d.headsTotal != null ? `${d.heads} z ${d.headsTotal}` : `${d.heads}`)), d.heads > 0 ? "#ff7043" : null, e.heads)}
+  ${d.waterLow ? `<text x="812" y="380" class="xs" text-anchor="middle" style="text-anchor:middle" fill="#ffca28">⚠ voda do radiátorů je studená</text>` : ""}
+  <rect x="460" y="410" width="524" height="110" rx="18" class="box" stroke="var(--divider-color,#444)" stroke-width="1.5"/>
+  <text x="480" y="446" class="tt" style="font-size:20px">Dnes</text>
+  ${this.valc(640, 456, "BĚŽELO", d.rtTxt, null, e.runtime, true)}
+  ${this.valc(860, 456, "STARTŮ", String(this.num("starts") ?? "–"), null, e.starts, true)}
 </svg>`;
   }
 
@@ -298,7 +337,7 @@ class CtcEcoHeatCard extends HTMLElement {
     const e = this._e;
     const yC = 868, H = yC + (d.copDay != null ? 52 : 50) - (d.copDay != null ? 0 : 0);
     const heads = d.heads == null ? "–" : (d.headsTotal != null ? `${d.heads} z ${d.headsTotal}` : `${d.heads}`);
-    const today = "Dnes " + d.rtTxt + " · " + (this.num("starts") ?? "–") + "× start" + (d.copDay != null ? " · COP " + num1(d.copDay) : "");
+    const today = "Dnes " + d.rtTxt + " · " + (this.num("starts") ?? "–") + "× start" + (d.avgRun != null ? " · ⌀ " + d.avgTxt : "");
     return `<svg class="p" viewBox="0 0 600 ${H}" xmlns="http://www.w3.org/2000/svg">${this.defs(d)}
   <!-- trubky -->
   <rect x="10" y="350" width="240" height="200" rx="16" fill="url(#ground)"/>
@@ -349,7 +388,7 @@ class CtcEcoHeatCard extends HTMLElement {
   ${this.chip(319, 800, 257, "Dům: " + (this.st("house_mode") || "–"), e.house_mode)}
   ${d.waterLow ? `<text x="323" y="676" class="xs" style="fill:#ffca28">⚠ voda je studená</text>` : ""}
   <!-- dnes -->
-  ${this.chip(10, yC, 580, today, e.runtime, false, false, d.rDay ? d.rDay.c : null)}
+  ${this.chip(10, yC, 580, today, e.runtime, false, false, d.cyc ? d.cyc.c : null)}
 </svg>`;
   }
 
@@ -362,7 +401,7 @@ class CtcEcoHeatCard extends HTMLElement {
     const svg = this._P ? this._portrait(d) : this._landscape(d);
     this.shadowRoot.innerHTML = `<style>
       :host{display:block}
-      ha-card{padding:8px 10px 10px;overflow:hidden;position:relative}
+      ha-card{display:block;padding:8px 10px 10px;overflow:hidden;position:relative}
       svg{width:100%;height:auto;max-height:calc(100vh - 170px);display:block;font-family:var(--ha-font-family-body,Roboto,sans-serif)}
       .box{fill:var(--secondary-background-color,#262626)}
       .tt{font-size:22px;font-weight:600;fill:var(--primary-text-color)}
@@ -390,9 +429,36 @@ class CtcEcoHeatCard extends HTMLElement {
       .spin{animation:sp 1.4s linear infinite}
       @keyframes sp{to{transform:rotate(360deg)}}
       .tap{cursor:pointer}
-      .menu{position:absolute;z-index:5;min-width:170px;background:var(--card-background-color,#1c1c1c);border:1px solid var(--divider-color,#444);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:6px;display:flex;flex-direction:column}
-      .menu button{all:unset;cursor:pointer;padding:11px 14px;border-radius:8px;font-size:15px;color:var(--primary-text-color)}
-      .menu button:hover{background:rgba(127,127,127,.18)}.menu button.cur{color:#ffb74d;font-weight:600}
+      .menu{position:absolute;z-index:5;font-family:var(--ha-font-family-body,Roboto,sans-serif)}
+      .menu button{all:unset;box-sizing:border-box;cursor:pointer;color:var(--primary-text-color);font-size:15px;display:flex;align-items:center;gap:10px}
+      .m-a,.m-d{background:var(--card-background-color,#1c1c1c);border:1px solid var(--divider-color,#444);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.55);padding:6px;display:flex;flex-direction:column;min-width:160px}
+      .m-a button,.m-d button{padding:12px 14px;border-radius:10px}
+      .m-a button:hover,.m-d button:hover{background:rgba(127,127,127,.16)}
+      .m-a button.cur{background:rgba(255,152,0,.18);color:#ffb74d;font-weight:600}
+      .m-a .mk{display:none}
+      .m-d .dt,.m-c .dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--secondary-text-color);padding:8px 14px 6px}
+      .m-d .mk{width:16px;height:16px;border-radius:50%;border:2px solid var(--secondary-text-color);box-sizing:border-box}
+      .m-d button.cur .mk{border:5px solid #ffa726}.m-d button.cur{font-weight:600}
+      .m-b{display:flex;gap:4px;padding:4px;background:var(--card-background-color,#1c1c1c);border:1px solid var(--divider-color,#444);border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+      .m-b button{padding:9px 16px;border-radius:999px;white-space:nowrap}
+      .m-b button:hover{background:rgba(127,127,127,.16)}.m-b button.cur{background:#ffa726;color:#1c1c1c;font-weight:700}.m-b .mk{display:none}
+      .m-e{display:flex;flex-direction:column;background:var(--card-background-color,#1c1c1c);border:1.5px solid rgba(255,167,38,.75);box-shadow:0 12px 30px rgba(0,0,0,.6);overflow:hidden}
+      .m-e.up{flex-direction:column-reverse}
+      .m-e .hd{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;color:var(--primary-text-color);background:rgba(255,167,38,.16);flex:none;cursor:pointer}
+      .m-e .hd span{font-size:.8em;opacity:.8}
+      .m-e .ls{display:flex;flex-direction:column;padding:4px}
+      .m-e.up .ls{flex-direction:column}
+      .m-e button{justify-content:center;padding:10px 12px;border-radius:999px}
+      .m-e button:hover{background:rgba(127,127,127,.16)}
+      .m-e button.cur{color:#ffb74d;font-weight:700}
+      .m-e button.cur .mk{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffa726}
+      .m-e .mk{display:none}
+      .m-c{inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;border-radius:inherit}
+      .m-c .dlg{width:min(360px,88%);background:var(--card-background-color,#1c1c1c);border:1px solid var(--divider-color,#444);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+      .m-c .dt{font-size:14px;text-align:center;padding:6px 0 8px}
+      .m-c button{justify-content:center;min-height:50px;border-radius:12px;background:rgba(127,127,127,.14);font-size:16px}
+      .m-c button.cur{background:#ffa726;color:#1c1c1c;font-weight:700}.m-c .mk{display:none}
+      .m-c button.x{background:none;color:var(--secondary-text-color);min-height:40px}
       .alarm{background:#c62828;color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:6px;font-weight:600;cursor:pointer}
     </style><ha-card>${d.alarm ? `<div class="alarm" data-e="${this._e.alarm_count}">⚠ Čerpadlo hlásí alarm (${this.num("alarm_count") ?? "?"}) – podívej se na displej v kotelně</div>` : ""}${svg}</ha-card>`;
   }
