@@ -1,4 +1,4 @@
-/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.4.1 */
+/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.4.2 */
 (() => {
 const TAG = "ctc-ecoheat-card", OLD_TAG = "ctc-tepelko-card";
 if (customElements.get(TAG)) return;
@@ -305,10 +305,10 @@ class CtcEcoHeatCard extends HTMLElement {
   <text x="36" y="54" class="tt tap" data-e="${e.status}">Tepelné čerpadlo</text>
   <text x="36" y="78" class="sm" data-e="${e.status}">${esc(this.st("status") || "–")}</text>
   ${this.fan(78, 150, 0.8, d.run)}
-  ${this.val(140, 102, "TEPLO", this.f("thermal", 1, " kW"), null, e.thermal, true, false, 100)}
-  ${this.val(250, 102, "VENKU", this.f("outside"), tcol(this.num("outside")), e.outside, false, false, 72)}
-  ${this.val(140, 172, "PŘÍKON", d.powerTxt, null, e.power, false, !d.meter, 100)}
-  ${this.val(250, 172, "COP", d.copNow != null ? num1(d.copNow) : "–", d.rNow ? d.rNow.c : null, e.cop, false, !d.meter, 72)}
+  ${this.val(134, 102, "TEPLO", this.f("thermal", 1, " kW"), null, e.thermal, true, false, 92)}
+  ${this.val(248, 102, "VENKU", this.f("outside"), tcol(this.num("outside")), e.outside, false, false, 70)}
+  ${this.val(134, 172, "PŘÍKON", d.powerTxt, null, e.power, false, !d.meter, 92)}
+  ${this.val(248, 172, "COP", d.copNow != null ? num1(d.copNow) : "–", d.rNow ? d.rNow.c : null, e.cop, false, !d.meter, 70)}
   <text x="173" y="232" class="xs" text-anchor="middle" fill="${d.effCol}" style="text-anchor:middle">${esc(d.effTxt)}</text>
   <g data-e="${e.aux_power}" class="tap"><rect x="36" y="246" width="274" height="36" rx="12" fill="${d.aux ? "rgba(229,57,53,.35)" : "rgba(127,127,127,.12)"}"/><text x="173" y="270" class="ct">${esc(this.auxTxt(d))}</text></g>
   ${this.chip(36, 294, 274, "Režim čerpadla: " + (this.st("hp_mode") || "–"), e.hp_mode, true)}
@@ -402,12 +402,16 @@ class CtcEcoHeatCard extends HTMLElement {
 </svg>`;
   }
 
-  _fit() {
-    // zmenší písmo hodnoty, která by přetekla do vedlejšího sloupce
+  _fit(n = 0) {
+    // zmenší písmo hodnoty, která by přetekla do vedlejšího sloupce;
+    // když karta ještě není vidět (délka 0), zkusí to znovu při dalším snímku
+    let wait = false;
     for (const t of this.shadowRoot.querySelectorAll("text[data-mw]")) {
       const mw = +t.dataset.mw, w = t.getComputedTextLength ? t.getComputedTextLength() : 0;
+      if (!w && t.textContent.trim()) { wait = true; continue; }
       if (w > mw) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * mw / w).toFixed(1) + "px";
     }
+    if (wait && n < 120) requestAnimationFrame(() => this._fit(n + 1));
   }
   _render() {
     if (!this._hass || !this.shadowRoot) return;
@@ -549,5 +553,5 @@ customElements.define(TAG, CtcEcoHeatCard);
 if (!customElements.get(OLD_TAG)) customElements.define(OLD_TAG, class extends CtcEcoHeatCard {});
 window.customCards = window.customCards || [];
 window.customCards.push({ type: TAG, name: "CTC EcoHeat Card", preview: false, description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
-console.info("%c CTC-ECOHEAT-CARD %c v1.4.1 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
+console.info("%c CTC-ECOHEAT-CARD %c v1.4.2 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
 })();
