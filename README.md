@@ -2,7 +2,7 @@
 
 Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400** (země/voda) čtené přes ESPHome + Modbus. Česky, bez závislostí, s vizuálním editorem. Na počítači se rozloží na šířku, na telefonu na výšku – vždy celá na jedné obrazovce.
 
-![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.7.gif)
+![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.8.gif)
 
 Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, vrtule se točí, když běží kompresor. Trubky, kterými nic neteče, jsou šedé.
 
@@ -12,31 +12,33 @@ Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, 
 - **Příkon a COP** – jakmile je k dispozici měření spotřeby. COP se barví podle toho, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C) a pod hodnotami je to napsané i slovy. Bez měření spotřeby jsou pole jen ztlumená.
 - **Vrt** – teplota solanky do vrtu a z vrtu.
 - **Nádrž** – teplota nahoře a dole.
-- **Teplá voda** – aktuální a cílová teplota (teď / cíl) a dva řádky nastavení: **Režim** (úsporný / normální / komfort / vlastní) a **Extra ohřev** (vypnuto nebo na kolik hodin). Stav ukazuje, co se s vodou právě děje: **Ohřev**, **Cirkulace**, **Ohřev + cirkulace**, nebo šedé **V klidu**.
-- **Radiátory** – teplota do radiátorů, zpátečka, teplota doma a kolik hlavic chce teplo (X z N). Řádek **Režim** vždy ukazuje stav topného okruhu v čerpadle: Normální, Noční útlum (modře), Dovolená se zbývajícími dny (oranžově), Vypnuto. Na rozdíl od teplé vody se tu nic nepřepíná, proto řádek nemá ▾.
+- **Teplá voda** – vpravo u nadpisu stav, co se s vodou právě děje (**ohřev**, **cirkulace**, **ohřev + cirkulace**, nebo šedé **v klidu**), uprostřed aktuální a cílová teplota (teď / cíl) a dole dvě dlaždice: **Režim** (úsporný / normální / komfort / vlastní) a **Extra ohřev** (vypnuto nebo na kolik hodin).
+- **Radiátory** – teplota do radiátorů, zpátečka, teplota doma a kolik hlavic chce teplo (X z N). Dole dlaždice **Režim topení** se stavem topného okruhu v čerpadle: Normální, Noční útlum (modře), Dovolená se zbývajícími dny (oranžově), Vypnuto. Na rozdíl od teplé vody se tu nic nepřepíná, proto dlaždice nemá ▾.
+
+Obě sekce mají stejnou stavbu na počítači i na telefonu: nahoře stav, uprostřed hodnoty, dole dlaždice s nastavením.
 - **Kompresor běžel / počet startů** – jak dlouho dnes kompresor běžel a kolikrát startoval.
 
 ### Ovládání přímo na kartě
 
-- Tlačítka a řádky s **▾** (režim čerpadla, režim teplé vody, extra ohřev) se po klepnutí rozbalí přímo do seznamu voleb, výběr se hned nastaví. Když pod tlačítkem není místo, menu vyjede nahoru. Řádky bez ▾ (režim radiátorů) jen ukazují stav.
+- Tlačítka a dlaždice s **▾** (režim čerpadla, režim teplé vody, extra ohřev) se po klepnutí rozbalí přímo do seznamu voleb, výběr se hned nastaví. Když pod tlačítkem není místo, menu vyjede nahoru. Dlaždice bez ▾ (režim topení) jen ukazuje stav.
 - Klepnutí na hodnotu otevře její detail s grafem, nebo akci podle nastavení (viz níže).
 
-![Rozbalovací menu](images/menu-v1.7.gif)
+![Rozbalovací menu](images/menu-v1.8.gif)
 
 ### Na telefonu
 
-Když je sloupec užší než 560 px, karta se sama přeskládá na výšku. Teplá voda a Radiátory jsou vedle sebe se stejnou stavbou: nahoře u nadpisu stav (ohřev / cirkulace, studená voda), uprostřed hodnoty, dole nastavení a režim. Karta nikdy není vyšší než okno prohlížeče a hodnota, která by se nevešla do svého místa (třeba 14,1 kW při rozběhu kompresoru), se sama zmenší.
+Když je sloupec užší než 560 px, karta se sama přeskládá na výšku. Teplá voda a Radiátory jsou vedle sebe, dlaždice s nastavením jsou dost velké na ovládání prstem. Karta nikdy není vyšší než okno prohlížeče a hodnota, která by se nevešla do svého místa (třeba 14,1 kW při rozběhu kompresoru), se sama zmenší.
 
-<img src="images/mobil-v1.7.jpg" width="320" alt="CTC EcoHeat Card na telefonu">
+<img src="images/mobil-v1.8.jpg" width="320" alt="CTC EcoHeat Card na telefonu">
 
 ## Poruchy a upozornění
 
 - **Porucha čerpadla** – nad kartou se objeví kompaktní pruh v červeném rámečku: konkrétní porucha (např. „PORUCHA Vysoký tlak“, „PORUCHY Nízký průtok solanky, nízká teplota solanky“), od kdy a jak dlouho trvá („od 10:33 · trvá 42 min“) a vpravo tlačítko **Resetovat alarm**. Reset se potvrzuje v okně (Resetovat / Zrušit). Box čerpadla se orámuje červeně. Vadné čidlo se ukáže oranžově jako „UPOZORNĚNÍ“. Když text poruchy není k dispozici (bez senzoru `fault`), ukáže se počet alarmů a výzva podívat se na displej v kotelně.
-- **Studená voda do radiátorů** – když hlavice chtějí teplo, ale voda do radiátorů je studená, panel Radiátory dostane žlutý rámeček a nápis „⚠ studená voda“ a teplota do radiátorů zmodrá. Velikost panelu se nemění. Proč je voda studená, bývá vidět vedle u teplé vody – typicky „Ohřev“, kdy čerpadlo zrovna ohřívá vodu v nádrži a radiátory počkají.
+- **Studená voda do radiátorů** – když hlavice chtějí teplo, ale voda do radiátorů je studená, panel Radiátory dostane žlutý rámeček, u nadpisu nápis „⚠ studená voda“ a teplota do radiátorů zmodrá. Velikost panelu se nemění. Proč je voda studená, bývá vidět vedle u teplé vody – typicky „ohřev“, kdy čerpadlo zrovna ohřívá vodu v nádrži a radiátory počkají.
 
 <p>
-<img src="images/porucha-v1.7.1.jpg" width="600" alt="Porucha, dovolená a studená voda na počítači">
-<img src="images/porucha-mobil-v1.7.1.jpg" width="240" alt="Porucha, dovolená a studená voda na telefonu">
+<img src="images/porucha-v1.8.jpg" width="600" alt="Porucha, dovolená a studená voda na počítači">
+<img src="images/porucha-mobil-v1.8.jpg" width="240" alt="Porucha, dovolená a studená voda na telefonu">
 </p>
 
 ### Text poruchy z ESPHome
@@ -121,7 +123,7 @@ tap_actions:
 | `heads` | `sensor.topeni_hlavice_potrebuji_teplo` | počet hlavic, které chtějí teplo (jen když nejsou vybrané `climates`) |
 | `water_ok` | `binary_sensor.topeni_radiatory_maji_teplou_vodu` | voda do radiátorů je dost teplá |
 | `room` | `sensor.prumerna_teplota_doma` | teplota doma |
-| `circuit` / `vac_days` | `sensor.tepelne_cerpadlo_topny_okruh` / `number.tepelne_cerpadlo_dovolena_pocet_dni` | řádek Režim u radiátorů: stav topného okruhu a zbývající dny dovolené |
+| `circuit` / `vac_days` | `sensor.tepelne_cerpadlo_topny_okruh` / `number.tepelne_cerpadlo_dovolena_pocet_dni` | dlaždice Režim topení u radiátorů: stav topného okruhu a zbývající dny dovolené |
 | `status` | `sensor.tepelne_cerpadlo_prehled` | text stavu |
 | `running` | `binary_sensor.tepelne_cerpadlo_kompresor_bezi` | kompresor běží |
 | `hp_mode` | `select.tepelne_cerpadlo_rezim_topeni` | režim čerpadla |
@@ -151,7 +153,7 @@ Klepnutí na hodnotu standardně otevře její detail. V editoru jde změnit akc
 | `outside` | venkovní teplota |
 | `power` | příkon, COP a účinnost dnes |
 | `runtime` | kompresor běžel a počet startů |
-| `vac_days` | řádek Režim u radiátorů – třeba otevřít popup, kde se nastavuje dovolená |
+| `vac_days` | dlaždice Režim topení u radiátorů – třeba otevřít popup, kde se nastavuje dovolená |
 
 V YAML jde nastavit akci pro jakoukoli hodnotu podle klíče z tabulky výše (`tank_top`, `brine_in`, `rad_flow`, …). Podporované akce jsou stejné jako jinde v HA: `more-info`, `navigate`, `url`, `perform-action`, `none`. Tlačítka s ▾ vždy otevírají rozbalovací menu.
 
