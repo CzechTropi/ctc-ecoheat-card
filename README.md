@@ -6,13 +6,13 @@ Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400**
 
 ## Co ukazuje
 
-- **Tepelné čerpadlo** – co právě dělá, vyráběné teplo, venkovní teplota, patrona a režim čerpadla. Vrtule se točí, když běží kompresor. Při alarmu se box orámuje červeně a nad kartou se objeví upozornění.
+- **Tepelné čerpadlo** – co právě dělá, vyráběné teplo, venkovní teplota, patrona a režim čerpadla. Vrtule se točí, když běží kompresor. Při alarmu se box orámuje červeně a nad kartou se objeví upozornění s konkrétní poruchou (např. „Porucha: vysoký tlak“), od kdy trvá, a tlačítkem pro reset alarmu (reset se potvrzuje v okně). Vadné čidlo se ukáže oranžově.
 - **Příkon a COP** – jakmile je k dispozici měření spotřeby. COP se barví podle toho, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C) a pod hodnotami je to napsané i slovy. Bez měření spotřeby jsou pole jen ztlumená.
 - **Vrt** – teplota solanky do vrtu a z vrtu.
 - **Nádrž** – teplota nahoře a dole.
 - **Teplá voda** – aktuální a cílová teplota, režim a extra ohřev. Když ji čerpadlo právě ohřívá, objeví se „🔥 právě se ohřívá“.
 - **Radiátory** – teplota do radiátorů, zpátečka, požadovaná teplota, teplota doma, kolik hlavic chce teplo a stav topení v čerpadle (normálně / noční útlum / dovolená se zbývajícími dny / vypnuto). Když hlavice chtějí teplo, ale voda je studená, objeví se varování.
-- **Dnes** – jak dlouho dnes kompresor běžel a kolikrát startoval.
+- **Kompresor běžel / počet startů** – jak dlouho dnes kompresor běžel a kolikrát startoval.
 
 ### Tok vody
 
@@ -85,6 +85,8 @@ tap_actions:
 | `thermal` / `outside` | `sensor.tepelne_cerpadlo_tepelny_vykon_tc` / `..._venkovni_teplota` | tepelný výkon (kW), venku |
 | `aux` / `aux_power` | `binary_sensor.tepelne_cerpadlo_topi_patronou` / `sensor..._patrona_vykon` | patrona |
 | `alarm` / `alarm_count` | `binary_sensor.tepelne_cerpadlo_alarm_aktivni` / `sensor..._pocet_alarmu` | alarm |
+| `fault` | `sensor.tepelne_cerpadlo_porucha` | text aktivních poruch (`bez poruchy`, nebo poruchy oddělené čárkou) – v ESPHome složený z bitů registrů 551 a 656–659 |
+| `alarm_reset` | `button.tepelne_cerpadlo_reset_alarmu` | tlačítko reset alarmu |
 | `hp_out` / `hp_in` | `sensor.tepelne_cerpadlo_tc_vystup` / `..._tc_vstup` | čerpadlo → nádrž / zpět |
 | `brine_in` / `brine_out` / `brine_pump` | `sensor..._solanka_vstup` / `..._solanka_vystup` / `binary_sensor..._cerpadlo_solanky_bezi` | vrt |
 | `tank_top` / `tank_bottom` | `sensor..._nadrz_nahore` / `..._nadrz_dole` | nádrž |
