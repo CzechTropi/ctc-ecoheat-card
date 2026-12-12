@@ -2,7 +2,7 @@
 
 Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400** (země/voda) čtené přes ESPHome + Modbus. Česky, bez závislostí, s vizuálním editorem.
 
-![CTC EcoHeat Card na počítači](images/desktop.jpg)
+![CTC EcoHeat Card na počítači](images/desktop-v1.7.jpg)
 
 ## Co ukazuje
 
@@ -18,22 +18,22 @@ Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400**
 
 Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku. Trubky, kterými nic neteče, jsou šedé.
 
-![Animace toku vody](images/animace.gif)
+![Animace toku vody](images/animace-v1.7.gif)
 
 ### Ovládání přímo na kartě
 
 - Tlačítka a řádky s **▾** (režim čerpadla, režim teplé vody, extra ohřev) se po klepnutí rozbalí přímo do seznamu voleb, výběr se hned nastaví. Když pod tlačítkem není místo, menu vyjede nahoru. Řádky bez ▾ (režim radiátorů) jen ukazují stav.
 - Klepnutí na hodnotu otevře její detail s grafem, nebo akci podle nastavení (viz níže).
 
-![Rozbalovací menu](images/menu.gif)
+![Rozbalovací menu](images/menu-v1.7.gif)
 
 ### Telefon
 
 V úzkém sloupci se karta přeskládá na výšku a vejde se celá na obrazovku telefonu. Teplá voda a Radiátory jsou vedle sebe se stejnou stavbou: nahoře u nadpisu stav (ohřev / cirkulace, studená voda), uprostřed hodnoty, dole nastavení a režim. Karta také nikdy není vyšší než okno prohlížeče. Hodnota, která by se nevešla do svého místa (třeba 14,1 kW při rozběhu kompresoru), se sama zmenší.
 
 <p>
-<img src="images/mobil.jpg" width="300" alt="CTC EcoHeat Card na telefonu">
-<img src="images/mobil.gif" width="300" alt="Animace na telefonu">
+<img src="images/mobil-v1.7.jpg" width="300" alt="CTC EcoHeat Card na telefonu">
+<img src="images/mobil-v1.7.gif" width="300" alt="Animace na telefonu">
 </p>
 
 ## Poruchy a upozornění
@@ -42,8 +42,8 @@ V úzkém sloupci se karta přeskládá na výšku a vejde se celá na obrazovku
 - **Studená voda do radiátorů** – když hlavice chtějí teplo, ale voda do radiátorů je studená, panel Radiátory dostane žlutý rámeček a nápis „⚠ studená voda“ a teplota do radiátorů zmodrá. Velikost panelu se nemění. Proč je voda studená, bývá vidět vedle u teplé vody – typicky „Ohřev“, kdy čerpadlo zrovna ohřívá vodu v nádrži a radiátory počkají.
 
 <p>
-<img src="images/porucha.jpg" width="600" alt="Porucha, dovolená a studená voda na počítači">
-<img src="images/porucha-mobil.jpg" width="240" alt="Porucha, dovolená a studená voda na telefonu">
+<img src="images/porucha-v1.7.jpg" width="600" alt="Porucha, dovolená a studená voda na počítači">
+<img src="images/porucha-mobil-v1.7.jpg" width="240" alt="Porucha, dovolená a studená voda na telefonu">
 </p>
 
 ### Text poruchy z ESPHome
