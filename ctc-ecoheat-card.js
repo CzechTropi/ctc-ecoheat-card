@@ -1,4 +1,4 @@
-/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.9.0 */
+/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.10.0 */
 (() => {
 const TAG = "ctc-ecoheat-card", OLD_TAG = "ctc-tepelko-card";
 if (customElements.get(TAG)) return;
@@ -322,8 +322,8 @@ class CtcEcoHeatCard extends HTMLElement {
     return `<g data-e="${ent}" class="tap"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" class="chip"${color ? ` style="stroke:${color}"` : ""}/><text x="${x + (this._P ? 18 : 14)}" y="${y + h / 2 + 6}" class="lb" style="font-size:${fs + 2}px;letter-spacing:0;fill:var(--primary-text-color);font-weight:500">${esc(label)}</text><text x="${x + w - (this._P ? 18 : 14)}" y="${y + h / 2 + 6}" class="ct" text-anchor="end" style="text-anchor:end${color ? `;fill:${color}` : ""}" data-mw="${w - (this._P ? 110 : 84)}">${esc(value)}</text></g>`;
   }
   tile(x, y, w, h, label, value, ent, menu, color, accent) {
-    const P = this._P, px = P ? 14 : 12, ly = P ? 25 : 20, vy = P ? 55 : 43, lf = P ? 13.5 : 11.5, vf = P ? 22 : 17, rx = P ? 18 : 14;
-    return `<g data-e="${ent}"${menu ? ' data-menu="1"' : ""} data-tile="1" class="tap"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="chip${accent ? " acc" : ""}"${color ? ` style="stroke:${color}"` : ""}/><text x="${x + px}" y="${y + ly}" class="lb" style="font-size:${lf}px;letter-spacing:.04em">${esc(label)}</text><text x="${x + px}" y="${y + vy}" class="ct" style="text-anchor:start;font-size:${vf}px${color ? `;fill:${color}` : ""}" data-mw="${w - (menu ? 2.6 * px + 14 : 2 * px)}">${esc(value)}</text>${menu ? `<text x="${x + w - px}" y="${y + vy}" class="ct" style="text-anchor:end;font-size:${vf - 2}px;fill:var(--secondary-text-color)">▾</text>` : ""}</g>`;
+    const P = this._P, px = P ? 14 : 12, ly = P ? 25 : 20, vy = P ? 55 : 43, lf = P ? 13.5 : 11.5, vf = P ? 22 : 17, rx = P ? 18 : 14, cx = x + w / 2;
+    return `<g data-e="${ent}"${menu ? ' data-menu="1"' : ""} data-tile="1" class="tap"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="chip${accent ? " acc" : ""}"${color ? ` style="stroke:${color}"` : ""}/><text x="${cx}" y="${y + ly}" class="lb" text-anchor="middle" style="text-anchor:middle;font-size:${lf}px;letter-spacing:.04em">${esc(label)}</text><text x="${cx}" y="${y + vy}" class="ct" style="text-anchor:middle;font-size:${vf}px${color ? `;fill:${color}` : ""}" data-mw="${w - 2 * px}">${esc(value)}${menu ? `<tspan style="font-size:${vf - 4}px;fill:var(--secondary-text-color)"> ▾</tspan>` : ""}</text></g>`;
   }
   dhwState(d) {
     return d.dhwHeat && d.circ ? { t: "ohřev + cirkulace", on: true } : d.dhwHeat ? { t: "ohřev", on: true } : d.circ ? { t: "cirkulace", on: true } : { t: "v klidu", on: false };
@@ -347,7 +347,19 @@ class CtcEcoHeatCard extends HTMLElement {
     return `<defs><linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tcol(d.tTop)}"/><stop offset="1" stop-color="${tcol(d.tBot)}"/></linearGradient>
     <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d4c41" stop-opacity=".45"/><stop offset="1" stop-color="#3e2723" stop-opacity=".15"/></linearGradient></defs>`;
   }
-  auxTxt(d) { return "Patrona: " + (d.aux ? "TOPÍ " + this.f("aux_power", 1, " kW") : "vypnutá"); }
+  // topná spirála patrony podél stěny nádrže: tlumená, když netopí, žlutě svítí, když topí
+  // patrona v nádrži: dvě topné spirály u stěn; netopí = tmavé, topí = svítí žlutě
+  coils(d, x, y, w, h, top, bot, n) {
+    const on = d.aux, amp = this._P ? 4 : 5, y0 = y + top, y1 = y + h - bot, st = (y1 - y0) / n;
+    const one = (cx) => {
+      let p = `M${cx} ${y0 - 8} L${cx} ${y0}`;
+      for (let i = 0; i < n; i++) { const ys = y0 + i * st; p += ` Q${cx - amp * 2} ${ys + st / 4} ${cx} ${ys + st / 2} Q${cx + amp * 2} ${ys + 3 * st / 4} ${cx} ${ys + st}`; }
+      const path = (stroke, sw, op = "") => `<path d="${p}" fill="none" stroke="${stroke}" stroke-width="${sw}"${op} stroke-linecap="round"/>`;
+      return (on ? path("#ffeb3b", 10, ' stroke-opacity=".45"') + path("rgba(0,0,0,.35)", 6) : "") + path(on ? "#fff176" : "rgba(0,0,0,.28)", on ? 3.5 : 3);
+    };
+    return `<g data-e="${this._e.aux_power}" class="tap">${one(x + 14)}${one(x + w - 14)}</g>`;
+  }
+  auxTxt(d) { return "Patrona: " + (d.aux ? this.f("aux_power", 1, " kW") : "vypnutá"); }
   dhwPill(d, x, y, w, h) {
     const on = d.dhwHeat || d.circ;
     const t = d.dhwHeat && d.circ ? "Ohřev + cirkulace" : d.dhwHeat ? "Ohřev" : d.circ ? "Cirkulace" : "V klidu";
@@ -364,45 +376,45 @@ class CtcEcoHeatCard extends HTMLElement {
     <text x="${tx}" y="${t1}" class="wt">Voda je studená</text>${sub ? `<text x="${tx}" y="${y + (P ? 51 : 40)}" class="ws">${sub}</text>` : ""}</g>`;
   }
 
-  // ---- stavy (text vpravo u nadpisu) ----
+  // ---- stavy (barevný oválek u nadpisu) ----
   hpInfo(d) {
     const st = (this.st("status") || "").toLowerCase(), vac = (this.st("circuit") || "").toLowerCase().startsWith("dovol");
     const OR = "#ffa726", EL = "#ff7043", RED = "#ef5350";
     if (d.alarm || st.startsWith("porucha")) return { t: "porucha", c: RED, on: 1 };
     if (!st || st.startsWith("nedostup") || st === "unavailable" || st === "unknown") return { t: "bez spojení", c: RED, on: 1 };
-    if (d.run && d.aux) return { t: "dotápí", c: EL, on: 1 };
+    if (d.run && d.aux) return { t: "přitápění", c: EL, on: 1 };
     if (d.run && d.dhwHeat) return { t: "ohřev vody", c: OR, on: 1 };
-    if (d.run) return vac ? { t: "temperuje", c: VAC, on: 1 } : { t: "topení", c: OR, on: 1 };
+    if (d.run) return vac ? { t: "temperování", c: VAC, on: 1 } : { t: "vytápění", c: OR, on: 1 };
     if (d.aux) return { t: "patrona", c: EL, on: 1 };
     if (st.startsWith("startuje")) return { t: "start", c: "#ffb74d", on: 1 };
     if (vac) return { t: "dovolená", c: VAC };
     if (st.startsWith("vypnuto")) return { t: "vypnuto", c: null };
-    return { t: "v klidu", c: null };
+    return { t: "", c: null };
   }
   blkInfo(d, k) {
     const circ = (this.st("circuit") || "").toLowerCase(), vac = circ.startsWith("dovol"), OR = "#ffa726";
     if (k === "dhw") {
-      if (d.dhwHeat) return { t: "ohřívá se", c: OR, on: 1 };
-      if (vac) return { t: "pauza", c: VAC };
+      if (d.dhwHeat) return { t: "ohřev", c: OR, on: 1 };
+      if (vac) return { t: "dovolená", c: VAC };
       if (d.extra > 0) return { t: "extra ohřev", c: OR, on: 1 };
       if (d.circ) return { t: "cirkulace", c: "#ffb74d", on: 1 };
-      return { t: "natopeno", c: null };
+      return { t: "", c: null };
     }
     if (circ.includes("vypn")) return { t: "vypnuto", c: null };
     if (d.waterLow) return { t: "náběh", c: "#ffd54f", on: 1, warn: 1 };
-    if (vac) return { t: "útlum", c: VAC, on: d.radRun && d.heads > 0 ? 1 : 0 };
+    if (vac) return { t: "dovolená", c: VAC, on: d.radRun && d.heads > 0 ? 1 : 0 };
     if (circ.startsWith("noč")) return { t: "útlum", c: "#64b5f6", on: d.radRun && d.heads > 0 ? 1 : 0 };
-    if (d.radRun && d.heads > 0) return { t: "topení", c: OR, on: 1 };
-    return { t: "v klidu", c: null };
+    if (d.radRun && d.heads > 0) return { t: "vytápění", c: OR, on: 1 };
+    return { t: "", c: null };
   }
-  // nadpis bloku + barevný stav vpravo; mírný přesah vyřeší zmenšení písma (_fit), větší přesah jde vpravo o řádek níž
-  hd4(d, k, x, y, xr, title) {
+  // nadpis bloku + stav v barevném oválku; oválek stojí nad pravým sloupcem hodnot (pcx),
+  // nadpis vlevo nebo nad levým sloupcem (tcx); přesné umístění dopočítá _fit podle skutečné šířky textů
+  hd4(d, k, x, y, title, pcx, xr, tcx) {
     const P = this._P, i = k === "hp" ? this.hpInfo(d) : this.blkInfo(d, k);
-    const c = i.c || "var(--secondary-text-color)", fs = P ? 18 : 15;
-    const tt = `<text x="${x}" y="${y}" class="tt${k === "hp" ? " tap" : ""}"${k === "hp" ? ` data-e="${this._e.status}"` : ""}>${title}</text>`;
-    const tw = title.length * (P ? 28 : 22) * 0.5, need = i.t.length * fs * 0.52, avail = xr - x - tw - 12;
-    const wrap = need > avail * 1.2, yy = y - 1 + (wrap ? (P ? 32 : 28) : 0);
-    return tt + `<text x="${xr}" y="${yy}" text-anchor="end"${wrap ? "" : ` data-mw="${Math.round(avail)}"`} style="text-anchor:end;font-size:${fs}px;font-weight:${i.c ? 600 : 400};fill:${c}">${esc(i.t)}</text>`;
+    const tt = `<text x="${x}" y="${y}" class="tt${k === "hp" ? " tap" : ""}"${k === "hp" ? ` data-e="${this._e.status}"` : ""}${tcx ? ` data-tcx="${tcx}"` : ""}>${title}</text>`;
+    if (!i.t) return tt;
+    const c = i.c || "var(--secondary-text-color)", fs = P ? 16 : 13, h = fs + 12, cy = y - (P ? 9 : 7), w = i.t.length * fs * 0.56 + fs * 1.5;
+    return tt + `<g class="pl" data-cx="${pcx}" data-xr="${xr}"><rect x="${pcx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${c}" fill-opacity=".18"/><text x="${pcx}" y="${cy + fs * 0.36}" text-anchor="middle" style="text-anchor:middle;font-size:${fs}px;font-weight:600;fill:${c}">${esc(i.t)}</text></g>`;
   }
 
   bord2(d, k) { const i = k === "hp" ? {} : this.blkInfo(d, k); return i.warn ? 'stroke="rgba(255,202,40,.8)" stroke-width="2.5"' : 'stroke="var(--divider-color,#444)" stroke-width="1.5"'; }
@@ -414,46 +426,47 @@ class CtcEcoHeatCard extends HTMLElement {
     const r0 = 225; // začátek bloku Radiátory
     const H = 530 + wl + 2 * a;
     const heads = d.heads == null ? "–" : (d.headsTotal != null ? `${d.heads} z ${d.headsTotal}` : `${d.heads}`);
-    const hd = (k, bx, by, bw, bh, ty, title) => this.hd4(d, k, bx + 20, ty, bx + bw - 20, title);
+    const hd = (k, bx, by, bw, bh, ty, title) => this.hd4(d, k, bx + 20, ty, title, bx + 252, bx + bw - 20, bx + 92);
     return `<svg viewBox="0 0 1000 ${H}" xmlns="http://www.w3.org/2000/svg">${this.defs(d)}
   <rect x="16" y="372" width="314" height="${148 + wl}" rx="14" fill="url(#ground)"/>
-  ${this.pipe("M150 340 L150 495 L200 495 L200 340", "#26c6da", d.brineRun)}
+  ${this.pipe("M148 340 L148 495 L198 495 L198 340", "#26c6da", d.brineRun)}
   ${this.pipe("M320 110 L460 110", tcol(this.num("hp_out")), d.run)}
-  ${this.pipe("M460 300 L320 300", tcol(this.num("hp_in")), d.run)}
-  ${this.pipe("M560 105 L640 105", tcol(d.tTop), d.circ, true)}
-  ${this.pipe(`M560 ${252 + a * 0.6} L640 ${252 + a * 0.6}`, tcol(this.num("rad_flow")), d.radRun)}
-  ${this.pipe(`M640 ${342 + a * 0.9} L560 ${342 + a * 0.9}`, tcol(this.num("rad_return")), d.radRun)}
+  ${this.pipe("M460 290 L320 290", tcol(this.num("hp_in")), d.run)}
+  ${this.pipe("M560 110 L640 110", tcol(d.tTop), d.circ, true)}
+  ${this.pipe(`M560 ${290 + a * 0.6} L640 ${290 + a * 0.6}`, tcol(this.num("rad_flow")), d.radRun)}
+  ${this.pipe(`M640 ${390 + a * 0.9} L560 ${390 + a * 0.9}`, tcol(this.num("rad_return")), d.radRun)}
   <text x="36" y="402" class="tkt">VRT</text>
-  ${this.pill(80, 455, this.f("brine_out"), tcol(this.num("brine_out")), e.brine_out)}
-  ${this.pill(270, 455, this.f("brine_in"), tcol(this.num("brine_in")), e.brine_in)}
+  ${this.pill(78, 455, this.f("brine_out"), tcol(this.num("brine_out")), e.brine_out)}
+  ${this.pill(268, 455, this.f("brine_in"), tcol(this.num("brine_in")), e.brine_in)}
   <rect x="16" y="20" width="314" height="330" rx="18" class="box" stroke="${d.border}" stroke-width="${d.alarm ? 3 : 1.5}"/>
-  ${this.hd4(d, "hp", 36, 56, 312, "Tepelné čerpadlo")}
+  ${this.hd4(d, "hp", 36, 56, "Tepelné čerpadlo", 278, 312)}
   ${this.fan(78, 150, 0.8, d.run)}
-  ${this.val(134, 102, "TEPLO", this.f("thermal", 1, " kW"), null, e.thermal, true, false, 92)}
-  ${this.val(248, 102, "VENKU", this.f("outside"), tcol(this.num("outside")), e.outside, false, false, 70)}
-  ${this.val(134, 172, "PŘÍKON", d.powerTxt, null, e.power, false, !d.meter, 92)}
-  ${this.val(248, 172, "COP", d.copNow != null ? num1(d.copNow) : "–", d.rNow ? d.rNow.c : null, e.cop, false, !d.meter, 70)}
+  ${this.valc(180, 102, "TEPLO", this.f("thermal", 1, " kW"), null, e.thermal, true)}
+  ${this.valc(278, 102, "VENKU", this.f("outside"), tcol(this.num("outside")), e.outside)}
+  ${this.valc(180, 172, "PŘÍKON", d.powerTxt, null, e.power, false, !d.meter)}
+  ${this.valc(278, 172, "COP", d.copNow != null ? num1(d.copNow) : "–", d.rNow ? d.rNow.c : null, e.cop, false, !d.meter)}
   <text x="173" y="232" class="xs" text-anchor="middle" fill="${d.effCol}" style="text-anchor:middle">${esc(d.effTxt)}</text>
   <g data-e="${e.aux_power}" class="tap"><rect x="36" y="246" width="274" height="36" rx="12" fill="${d.aux ? "rgba(229,57,53,.35)" : "rgba(127,127,127,.12)"}"/><text x="173" y="270" class="ct">${esc(this.auxTxt(d))}</text></g>
   ${this.chip(36, 294, 274, "Režim čerpadla: " + (this.st("hp_mode") || "–"), e.hp_mode, true)}
   ${this.pill(395, 76, this.f("hp_out"), tcol(this.num("hp_out")), e.hp_out)}
-  ${this.pill(395, 336, this.f("hp_in"), tcol(this.num("hp_in")), e.hp_in)}
-  <rect x="460" y="40" width="100" height="${350 + a}" rx="16" fill="url(#tank)"/>
-  <text x="510" y="72" class="tkt" text-anchor="middle">NÁDRŽ</text>
-  <g data-e="${e.tank_top}" class="tap"><text x="510" y="108" class="tk" text-anchor="middle">nahoře</text><text x="510" y="136" class="v tv" text-anchor="middle" fill="#fff">${this.f("tank_top")}</text></g>
-  <g data-e="${e.tank_bottom}" class="tap"><text x="510" y="${305 + a}" class="tk" text-anchor="middle">dole</text><text x="510" y="${333 + a}" class="v tv" text-anchor="middle" fill="#fff">${this.f("tank_bottom")}</text></g>
+  ${this.pill(395, 326, this.f("hp_in"), tcol(this.num("hp_in")), e.hp_in)}
+  <rect x="460" y="20" width="100" height="${436 + a}" rx="16" fill="url(#tank)"/>
+  ${this.coils(d, 460, 20, 100, 436 + a, 148, 98, 9)}
+  <text x="510" y="54" class="tkt" text-anchor="middle">NÁDRŽ</text>
+  <g data-e="${e.tank_top}" class="tap"><text x="510" y="102" class="tk" text-anchor="middle">nahoře</text><text x="510" y="130" class="v tv" text-anchor="middle" fill="#fff">${this.f("tank_top")}</text></g>
+  <g data-e="${e.tank_bottom}" class="tap"><text x="510" y="${396 + a}" class="tk" text-anchor="middle">dole</text><text x="510" y="${424 + a}" class="v tv" text-anchor="middle" fill="#fff">${this.f("tank_bottom")}</text></g>
   <rect x="640" y="20" width="344" height="${190 + a}" rx="18" class="box" ${this.bord2(d, "dhw")}/>
   ${hd("dhw", 640, 20, 344, 190 + a, 56, "Teplá voda")}
-  ${this.valc(726, 90 + t1, "TEĎ", this.f("tank_top"), tcol(d.tTop), e.tank_top, true)}
-  ${this.valc(898, 90 + t1, "CÍL", this.f("dhw_target", 0), null, e.dhw_target, true)}
+  ${this.valc(732, 90 + t1, "TEĎ", this.f("tank_top"), tcol(d.tTop), e.tank_top, true)}
+  ${this.valc(892, 90 + t1, "CÍL", this.f("dhw_target", 0), null, e.dhw_target, true)}
   ${this.tile(656, 142 + t1, 152, 54, "REŽIM", this.st("dhw_mode") || "–", e.dhw_mode, true)}
   ${this.tile(816, 142 + t1, 152, 54, "EXTRA OHŘEV", d.extra > 0 ? num1(d.extra, 1).replace(",0", "") + " h" : "vypnuto", e.extra, true, null, d.extra > 0)}
   <rect x="640" y="${r0}" width="344" height="${231 + a}" rx="18" class="box" ${this.bord2(d, "rad")}/>
   ${hd("rad", 640, r0, 344, 231 + a, r0 + 36, "Radiátory")}
-  ${this.valc(726, r0 + 65 + t1, "DO RADIÁTORŮ", this.f("rad_flow"), d.waterLow ? COLD : tcol(this.num("rad_flow")), e.rad_flow)}
-  ${this.valc(898, r0 + 65 + t1, "ZPÁTEČKA", this.f("rad_return"), tcol(this.num("rad_return")), e.rad_return)}
-  ${this.valc(726, r0 + 125 + t1, "DOMA", this.f("room"), null, e.room)}
-  ${this.valc(898, r0 + 125 + t1, "HLAVICE CHTĚJÍ TEPLO", heads, d.heads > 0 ? "#ff7043" : null, e.heads)}
+  ${this.valc(732, r0 + 65 + t1, "DO RADIÁTORŮ", this.f("rad_flow"), d.waterLow ? COLD : tcol(this.num("rad_flow")), e.rad_flow)}
+  ${this.valc(892, r0 + 65 + t1, "ZPÁTEČKA", this.f("rad_return"), tcol(this.num("rad_return")), e.rad_return)}
+  ${this.valc(732, r0 + 125 + t1, "DOMA", this.f("room"), null, e.room)}
+  ${this.valc(892, r0 + 125 + t1, "HLAVICE CHTĚJÍ TEPLO", heads, d.heads > 0 ? "#ff7043" : null, e.heads)}
   ${(() => { const i = this.circInfo(); return this.tile(656, r0 + 167 + t1, 312, 52, "REŽIM TOPENÍ", i.t, e.vac_days, false, i.c); })()}
   <rect x="460" y="${410 + wl + 2 * a}" width="524" height="110" rx="18" class="box" stroke="var(--divider-color,#444)" stroke-width="1.5"/>
   ${this.valc(591, 456 + wl + 2 * a, "KOMPRESOR BĚŽEL", d.rtTxt, null, e.runtime, true)}
@@ -466,46 +479,47 @@ class CtcEcoHeatCard extends HTMLElement {
     const wl = 32, dy = 0, sb = 0;
     const yC = 868 + dy + wl + sb, H = yC + 102, bh = 236 + dy + wl + sb;
     const heads = d.heads == null ? "–" : (d.headsTotal != null ? `${d.heads} z ${d.headsTotal}` : `${d.heads}`);
-    const hd = (k, bx, ty, title) => this.hd4(d, k, bx + 18, ty, bx + 285 - 14, title);
+    const hd = (k, bx, ty, title) => this.hd4(d, k, bx + 18, ty, title, bx + 209, bx + 285 - 14);
     return `<svg class="p" viewBox="0 0 600 ${H}" xmlns="http://www.w3.org/2000/svg">${this.defs(d)}
-  <rect x="10" y="350" width="240" height="200" rx="16" fill="url(#ground)"/>
-  ${this.pipe("M105 280 L105 525 L155 525 L155 280", "#26c6da", d.brineRun)}
-  ${this.pipe("M360 280 L360 350", tcol(this.num("hp_out")), d.run)}
-  ${this.pipe("M440 350 L440 280", tcol(this.num("hp_in")), d.run)}
-  ${this.pipe("M360 550 L360 586 L152 586 L152 620", tcol(d.tTop), d.circ, true)}
-  ${this.pipe("M400 550 L400 620", tcol(this.num("rad_flow")), d.radRun)}
-  ${this.pipe("M440 620 L440 550", tcol(this.num("rad_return")), d.radRun)}
+  <rect x="10" y="350" width="285" height="200" rx="16" fill="url(#ground)"/>
+  ${this.pipe("M127.5 280 L127.5 525 L177.5 525 L177.5 280", "#26c6da", d.brineRun)}
+  ${this.pipe("M407.5 280 L407.5 350", tcol(this.num("hp_out")), d.run)}
+  ${this.pipe("M487.5 350 L487.5 280", tcol(this.num("hp_in")), d.run)}
+  ${this.pipe("M407.5 550 L407.5 586 L152.5 586 L152.5 620", tcol(d.tTop), d.circ, true)}
+  ${this.pipe("M447.5 550 L447.5 620", tcol(this.num("rad_flow")), d.radRun)}
+  ${this.pipe("M487.5 620 L487.5 550", tcol(this.num("rad_return")), d.radRun)}
   <rect x="10" y="10" width="580" height="282" rx="20" class="box" stroke="${d.border}" stroke-width="${d.alarm ? 3 : 1.5}"/>
-  ${this.hd4(d, "hp", 30, 52, 572, "Tepelné čerpadlo")}
-  ${this.fan(92, 150, 0.95, d.run)}
-  ${this.val(190, 94, "TEPLO", this.f("thermal", 1, " kW"), null, e.thermal, false, false, 195)}
-  ${this.val(400, 94, "VENKU", this.f("outside"), tcol(this.num("outside")), e.outside, false, false, 175)}
-  ${this.val(190, 160, "PŘÍKON", d.powerTxt, null, e.power, false, !d.meter, 195)}
-  ${this.val(400, 160, "COP", d.copNow != null ? num1(d.copNow) : "–", d.rNow ? d.rNow.c : null, e.cop, false, !d.meter, 175)}
+  ${this.hd4(d, "hp", 30, 52, "Tepelné čerpadlo", 475, 572)}
+  ${this.fan(92, 148, 0.95, d.run)}
+  ${this.valc(265, 90, "TEPLO", this.f("thermal", 1, " kW"), null, e.thermal)}
+  ${this.valc(475, 90, "VENKU", this.f("outside"), tcol(this.num("outside")), e.outside)}
+  ${this.valc(265, 168, "PŘÍKON", d.powerTxt, null, e.power, false, !d.meter)}
+  ${this.valc(475, 168, "COP", d.copNow != null ? num1(d.copNow) : "–", d.rNow ? d.rNow.c : null, e.cop, false, !d.meter)}
   <text x="300" y="224" class="xs" text-anchor="middle" fill="${d.effCol}" style="text-anchor:middle">${esc(d.effTxt)}</text>
   <g data-e="${e.aux_power}" class="tap"><rect x="30" y="236" width="250" height="44" rx="14" fill="${d.aux ? "rgba(229,57,53,.35)" : "rgba(127,127,127,.12)"}"/><text x="155" y="264" class="ct">${esc(this.auxTxt(d))}</text></g>
   ${this.chip(292, 236, 284, "Režim čerpadla: " + (this.st("hp_mode") || "–"), e.hp_mode, true)}
   <text x="26" y="384" class="tkt">VRT</text>
-  ${this.pill(54, 455, this.f("brine_out"), tcol(this.num("brine_out")), e.brine_out, 80)}
-  ${this.pill(207, 455, this.f("brine_in"), tcol(this.num("brine_in")), e.brine_in, 80)}
-  <rect x="320" y="350" width="160" height="200" rx="16" fill="url(#tank)"/>
-  <text x="400" y="382" class="tkt" text-anchor="middle">NÁDRŽ</text>
-  <g data-e="${e.tank_top}" class="tap"><text x="400" y="410" class="tk" text-anchor="middle">nahoře</text><text x="400" y="440" class="v tv" text-anchor="middle" fill="#fff">${this.f("tank_top")}</text></g>
-  <g data-e="${e.tank_bottom}" class="tap"><text x="400" y="480" class="tk" text-anchor="middle">dole</text><text x="400" y="510" class="v tv" text-anchor="middle" fill="#fff">${this.f("tank_bottom")}</text></g>
-  ${this.pill(297, 321, this.f("hp_out"), tcol(this.num("hp_out")), e.hp_out)}
-  ${this.pill(503, 321, this.f("hp_in"), tcol(this.num("hp_in")), e.hp_in)}
+  ${this.pill(76, 455, this.f("brine_out"), tcol(this.num("brine_out")), e.brine_out, 80)}
+  ${this.pill(229, 455, this.f("brine_in"), tcol(this.num("brine_in")), e.brine_in, 80)}
+  <rect x="367.5" y="350" width="160" height="200" rx="16" fill="url(#tank)"/>
+  ${this.coils(d, 367.5, 350, 160, 200, 40, 24, 6)}
+  <text x="447.5" y="382" class="tkt" text-anchor="middle">NÁDRŽ</text>
+  <g data-e="${e.tank_top}" class="tap"><text x="447.5" y="410" class="tk" text-anchor="middle">nahoře</text><text x="447.5" y="440" class="v tv" text-anchor="middle" fill="#fff">${this.f("tank_top")}</text></g>
+  <g data-e="${e.tank_bottom}" class="tap"><text x="447.5" y="480" class="tk" text-anchor="middle">dole</text><text x="447.5" y="510" class="v tv" text-anchor="middle" fill="#fff">${this.f("tank_bottom")}</text></g>
+  ${this.pill(355.5, 321, this.f("hp_out"), tcol(this.num("hp_out")), e.hp_out, 90)}
+  ${this.pill(539.5, 321, this.f("hp_in"), tcol(this.num("hp_in")), e.hp_in, 90)}
   <rect x="10" y="620" width="285" height="${bh}" rx="20" class="box" ${this.bord2(d, "dhw")}/>
   ${hd("dhw", 10, 660, "Teplá voda")}
-  ${this.val(28, 708 + dy, "TEĎ", this.f("tank_top"), tcol(d.tTop), e.tank_top, true, false, 125)}
-  ${this.val(160, 708 + dy, "CÍL", this.f("dhw_target", 0), null, e.dhw_target, true, false, 115)}
+  ${this.valc(86, 708 + dy, "TEĎ", this.f("tank_top"), tcol(d.tTop), e.tank_top, true)}
+  ${this.valc(219, 708 + dy, "CÍL", this.f("dhw_target", 0), null, e.dhw_target, true)}
   ${this.tile(24, 806 + dy, 124, 70, "REŽIM", this.st("dhw_mode") || "–", e.dhw_mode, true)}
   ${this.tile(157, 806 + dy, 124, 70, "EXTRA OHŘEV", d.extra > 0 ? num1(d.extra, 1).replace(",0", "") + " h" : "vypnuto", e.extra, true, null, d.extra > 0)}
   <rect x="305" y="620" width="285" height="${bh}" rx="20" class="box" ${this.bord2(d, "rad")}/>
   ${hd("rad", 305, 662, "Radiátory")}
-  ${this.val(323, 696 + dy, "DO RADIÁT.", this.f("rad_flow"), d.waterLow ? COLD : tcol(this.num("rad_flow")), e.rad_flow)}
-  ${this.val(462, 696 + dy, "ZPÁTEČKA", this.f("rad_return"), tcol(this.num("rad_return")), e.rad_return)}
-  ${this.val(323, 754 + dy, "DOMA", this.f("room"), null, e.room)}
-  ${this.val(462, 754 + dy, "HLAVICE", heads, d.heads > 0 ? "#ff7043" : null, e.heads)}
+  ${this.valc(381, 696 + dy, "DO RADIÁT.", this.f("rad_flow"), d.waterLow ? COLD : tcol(this.num("rad_flow")), e.rad_flow)}
+  ${this.valc(514, 696 + dy, "ZPÁTEČKA", this.f("rad_return"), tcol(this.num("rad_return")), e.rad_return)}
+  ${this.valc(381, 754 + dy, "DOMA", this.f("room"), null, e.room)}
+  ${this.valc(514, 754 + dy, "HLAVICE", heads, d.heads > 0 ? "#ff7043" : null, e.heads)}
   ${(() => { const i = this.circInfo(); return this.tile(319, 806 + dy, 257, 70, "REŽIM TOPENÍ", i.t, e.vac_days, false, i.c); })()}
   <rect x="10" y="${yC}" width="580" height="92" rx="20" class="box" stroke="var(--divider-color,#444)" stroke-width="1.5"/>
   ${this.valc(155, yC + 32, "KOMPRESOR BĚŽEL", d.rtTxt, null, e.runtime, true)}
@@ -521,6 +535,21 @@ class CtcEcoHeatCard extends HTMLElement {
       const mw = +t.dataset.mw, w = t.getComputedTextLength ? t.getComputedTextLength() : 0;
       if (!w && t.textContent.trim()) { wait = true; continue; }
       if (w > mw) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * mw / w).toFixed(1) + "px";
+    }
+    for (const t of this.shadowRoot.querySelectorAll("text[data-tcx]")) {
+      const w = t.getComputedTextLength();
+      if (!w) { wait = true; continue; }
+      if (!t.dataset.x0) t.dataset.x0 = t.getAttribute("x");
+      t.setAttribute("x", Math.max(+t.dataset.x0, +t.dataset.tcx - w / 2));
+    }
+    for (const g of this.shadowRoot.querySelectorAll("g.pl")) {
+      const t = g.querySelector("text"), r = g.querySelector("rect"), tl = t.getComputedTextLength(), tt = g.previousElementSibling;
+      const ttw = tt.getComputedTextLength();
+      if (!tl || !ttw) { wait = true; continue; }
+      const pad = parseFloat(t.style.fontSize) * 0.75, w = tl + 2 * pad;
+      const min = +tt.getAttribute("x") + ttw + 12, max = +g.dataset.xr - w;
+      const X = Math.max(min, Math.min(max, +g.dataset.cx - w / 2));
+      r.setAttribute("x", X); r.setAttribute("width", w); t.setAttribute("x", X + w / 2);
     }
     if (wait && n < 120) requestAnimationFrame(() => this._fit(n + 1));
   }
@@ -682,5 +711,5 @@ customElements.define(TAG, CtcEcoHeatCard);
 if (!customElements.get(OLD_TAG)) customElements.define(OLD_TAG, class extends CtcEcoHeatCard {});
 window.customCards = window.customCards || [];
 window.customCards.push({ type: TAG, name: "CTC EcoHeat Card", preview: false, description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
-console.info("%c CTC-ECOHEAT-CARD %c v1.9.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
+console.info("%c CTC-ECOHEAT-CARD %c v1.10.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
 })();
