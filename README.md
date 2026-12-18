@@ -8,15 +8,15 @@ Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, 
 
 ## Co ukazuje
 
-- **Tepelné čerpadlo** – u nadpisu v barevném oválku, co právě dělá (viz [Stavy](#stavy)), vyráběné teplo, venkovní teplota, patrona (vypnutá, nebo kolik kW právě topí, např. „Patrona: 3,8 kW“) a režim čerpadla. Při poruše viz [Poruchy a upozornění](#poruchy-a-upozornění).
-- **Příkon a COP** – jakmile je k dispozici měření spotřeby. COP se barví podle toho, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C) a pod hodnotami je to napsané i slovy. Bez měření spotřeby jsou pole jen ztlumená.
+- **Tepelné čerpadlo** – u nadpisu v barevném oválku, co právě dělá (viz [Stavy](#stavy)), teplo z kompresoru (**Teplo TČ**), venkovní teplota, patrona (vypnutá, nebo kolik kW právě topí, např. „Patrona 3,8 kW“) a režim čerpadla. Při poruše viz [Poruchy a upozornění](#poruchy-a-upozornění).
+- **Příkon TČ a COP** – jakmile je k dispozici měření spotřeby. **Příkon TČ** je příkon samotného čerpadla: když topí patrona, karta její výkon od měřeného příkonu odečte, protože patrona má vlastní pruh hned pod tím. Platí tak, že Teplo TČ ÷ Příkon TČ = COP, a celkovou spotřebu dostaneš jako Příkon TČ + Patrona. **COP** je COP kompresoru, barví se podle toho, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C), a pod ním je krátký komentář, např. „výborné · běžně 2,7“ (na počítači na dvou řádcích). Když čerpadlo stojí, komentář zmizí. Bez měření spotřeby jsou pole jen ztlumená.
 - **Vrt** – teplota solanky do vrtu a z vrtu.
 - **Nádrž** – teplota nahoře a dole. Dvě topné spirály u stěn nádrže ukazují elektrickou patronu: když netopí, jsou tmavé, když topí, svítí žlutě (viz [Patrona](#patrona)).
-- **Teplá voda** – u nadpisu stav, co se s vodou právě děje (viz [Stavy](#stavy)), uprostřed aktuální a cílová teplota (teď / cíl) a dole dvě dlaždice: **Režim** (úsporný / normální / komfort / vlastní) a **Extra ohřev** (vypnuto nebo na kolik hodin).
+- **Teplá voda** – u nadpisu stav, co se s vodou právě děje (viz [Stavy](#stavy)), uprostřed aktuální a cílová teplota (teď / cíl) a dole dvě dlaždice: **Režim** (úsporný / normální / komfort / vlastní) a **Extra ohřev** (vypnuto, nebo kolik hodin zbývá – viz [Extra ohřev](#extra-ohřev)).
 - **Radiátory** – u nadpisu stav (viz [Stavy](#stavy)), teplota do radiátorů, zpátečka, teplota doma a kolik hlavic chce teplo (X z N). Dole dlaždice **Režim topení** se stavem topného okruhu v čerpadle: Normální, Noční útlum (modře), Dovolená se zbývajícími dny (tyrkysově), Vypnuto. Na rozdíl od teplé vody se tu nic nepřepíná, proto dlaždice nemá ▾.
 
 Obě sekce mají stejnou stavbu na počítači i na telefonu: nahoře název a stav, uprostřed hodnoty, dole dlaždice s nastavením.
-- **Kompresor běžel / počet startů** – jak dlouho dnes kompresor běžel a kolikrát startoval.
+- **Kompresor běžel / počet startů / COP dnes** – jak dlouho dnes kompresor běžel, kolikrát startoval a jaké měl dnes průměrné COP (barevně: výborné, dobré, průměrné, slabé). COP dnes bere ze senzoru `cop_today`, který má odečtenou elektřinu patrony; bez něj ho karta dopočítá jako teplo dnes ÷ elektřina dnes, a pak v něm patrona je. Na telefonu mají popisky kratší tvar: Kompresor · Starty · COP dnes.
 
 ## Stavy
 
@@ -51,16 +51,27 @@ Delší stav se posune tak, aby nenarazil do nadpisu ani do okraje bloku.
 
 ### Patrona
 
-Elektrická patrona vyrábí nejdražší teplo, proto je vidět na třech místech: ve stavu čerpadla (**přitápění** nebo **patrona**), v řádku **Patrona: 3,8 kW** (výkon po krocích 0,3 kW, jak ho hlásí čerpadlo) a jako dvě žlutě svítící spirály v nádrži. Klepnutím na spirálu nebo na řádek se otevře graf výkonu patrony.
+Elektrická patrona vyrábí nejdražší teplo, proto je vidět na třech místech: ve stavu čerpadla (**přitápění**, když pomáhá kompresoru, nebo **patrona**, když topí sama), v červeném pruhu **Patrona 3,8 kW** (výkon po krocích 0,3 kW, jak ho hlásí čerpadlo) a jako dvě žlutě svítící spirály v nádrži. Když netopí, pruh je šedý s textem „Patrona vypnutá“ – zůstává na stejném místě, aby se karta nepřeskupovala. Klepnutím na spirálu nebo na pruh se otevře graf výkonu patrony.
+
+Výkon patrony se nepočítá do **Příkonu TČ** ani do **COP** – ty patří jen kompresoru. Celkem čerpadlo bere Příkon TČ + Patrona.
 
 <p>
-<img src="images/patrona-v1.10.0.png" width="600" alt="Patrona topí – spirály v nádrži svítí">
-<img src="images/patrona-mobil-v1.10.0.png" width="300" alt="Patrona na telefonu">
+<img src="images/patrona-v1.11.0.png" width="600" alt="Patrona topí – červený pruh, spirály v nádrži svítí, Příkon TČ bez patrony">
+<img src="images/patrona-mobil-v1.11.0.png" width="300" alt="Patrona na telefonu">
+</p>
+
+### Extra ohřev
+
+Dlaždice **Extra ohřev** ukazuje šedě „vypnuto“, nebo oranžově, kolik hodin ještě zbývá. Po klepnutí se rozbalí stejně jako výběr režimu, ale místo seznamu je uvnitř **− hodnota +**: každé klepnutí přidá nebo ubere půl hodiny (stejně jako na displeji čerpadla) a hned se pošle do čerpadla, menu zůstane otevřené. Když odpočet zrovna není na celé půlhodině (např. 1,3 h), tlačítka skočí na nejbližší celou půlhodinu. **Vypnout** ukončí extra ohřev jedním klepnutím. Tlačítka jsou dost velká na ovládání prstem.
+
+<p>
+<img src="images/extra-v1.11.0.png" width="370" alt="Rozbalený extra ohřev na počítači">
+<img src="images/extra-mobil-v1.11.0.png" width="390" alt="Rozbalený extra ohřev na telefonu">
 </p>
 
 ### Ovládání přímo na kartě
 
-- Tlačítka a dlaždice s **▾** (režim čerpadla, režim teplé vody, extra ohřev) se po klepnutí rozbalí přímo do seznamu voleb, výběr se hned nastaví. Když pod tlačítkem není místo, menu vyjede nahoru. Dlaždice bez ▾ (režim topení) jen ukazuje stav.
+- Tlačítka a dlaždice s **▾** (režim čerpadla, režim teplé vody) se po klepnutí rozbalí přímo do seznamu voleb, výběr se hned nastaví. Když pod tlačítkem není místo, menu vyjede nahoru. Extra ohřev se rozbalí stejně, jen s tlačítky − / + (viz [Extra ohřev](#extra-ohřev)). Dlaždice režim topení jen ukazuje stav.
 - Klepnutí na hodnotu otevře její detail s grafem, nebo akci podle nastavení (viz níže).
 
 ![Rozbalovací menu](images/menu-v1.10.0.jpg)
@@ -69,7 +80,7 @@ Elektrická patrona vyrábí nejdražší teplo, proto je vidět na třech míst
 
 Když je sloupec užší než 560 px, karta se sama přeskládá na výšku. Teplá voda a Radiátory jsou vedle sebe, dlaždice s nastavením jsou dost velké na ovládání prstem. Karta nikdy není vyšší než okno prohlížeče a hodnota, která by se nevešla do svého místa (třeba 14,1 kW při rozběhu kompresoru), se sama zmenší.
 
-<img src="images/mobil-v1.10.0.jpg" width="320" alt="CTC EcoHeat Card na telefonu">
+<img src="images/mobil-v1.11.0.png" width="320" alt="CTC EcoHeat Card na telefonu">
 
 ## Poruchy a upozornění
 
@@ -134,7 +145,7 @@ Kartu přidej přes **Přidat kartu → CTC EcoHeat Card**. Nejlépe vypadá př
 Vizuální editor má skupiny:
 
 - **Akce při klepnutí (volitelné)** – viz níže.
-- **Měření spotřeby a účinnost** – elektrický příkon (W), elektřina dnes (kWh), volitelně COP. Když COP nevybereš, karta ho dopočítá z tepelného výkonu a příkonu.
+- **Měření spotřeby a účinnost** – elektrický příkon čerpadla (W, celkový, i s patronou – karta si ji odečte sama), elektřina dnes (kWh), volitelně COP kompresoru a COP dnes. Když COP nevybereš, karta ho dopočítá z tepelného výkonu a příkonu bez patrony.
 - **Hlavice a dům** – termostaty (`climate`), ze kterých se počítá „hlavice chtějí teplo: X z N“, teplota doma, stav topného okruhu a počet dní dovolené. Hlavice chce teplo, když topí (`hvac_action: heating`) a v místnosti je méně, než má být. Vypnuté termostaty se nepočítají.
 - **Tepelné čerpadlo**, **Vrt a nádrž**, **Teplá voda**, **Radiátory** – entity jednotlivých částí.
 
@@ -156,9 +167,10 @@ tap_actions:
 
 | Klíč | Výchozí entita | Význam |
 |---|---|---|
-| `power` | `sensor.kotelna_prikon` | elektrický příkon (W) |
+| `power` | `sensor.kotelna_prikon` | elektrický příkon čerpadla celkem (W) – karta od něj odečte patronu a ukáže **Příkon TČ** |
 | `elec_today` | `sensor.kotelna_energie_dnes` | elektřina dnes (kWh) |
-| `cop` | `sensor.tepelne_cerpadlo_cop` | okamžitý COP (nepovinné) |
+| `cop` | `sensor.tepelne_cerpadlo_cop` | okamžitý COP kompresoru, bez patrony (nepovinné) |
+| `cop_today` | `sensor.tepelne_cerpadlo_cop_dnes` | COP dnes bez elektřiny patrony (nepovinné – jinak teplo dnes ÷ elektřina dnes) |
 | `climates` | – | seznam termostatů pro počítání hlavic |
 | `heads` | `sensor.topeni_hlavice_potrebuji_teplo` | počet hlavic, které chtějí teplo (jen když nejsou vybrané `climates`) |
 | `water_ok` | `binary_sensor.topeni_radiatory_maji_teplou_vodu` | voda do radiátorů je dost teplá |
@@ -191,17 +203,18 @@ Klepnutí na hodnotu standardně otevře její detail. V editoru jde změnit akc
 | `heads` | hlavice chtějí teplo |
 | `status` | nadpis a stav čerpadla |
 | `outside` | venkovní teplota |
-| `power` | příkon, COP a účinnost dnes |
+| `power` | příkon, COP a COP dnes |
 | `runtime` | kompresor běžel a počet startů |
 | `vac_days` | dlaždice Režim topení u radiátorů – třeba otevřít popup, kde se nastavuje dovolená |
 
-V YAML jde nastavit akci pro jakoukoli hodnotu podle klíče z tabulky výše (`tank_top`, `brine_in`, `rad_flow`, …). Podporované akce jsou stejné jako jinde v HA: `more-info`, `navigate`, `url`, `perform-action`, `none`. Tlačítka s ▾ vždy otevírají rozbalovací menu.
+V YAML jde nastavit akci pro jakoukoli hodnotu podle klíče z tabulky výše (`tank_top`, `brine_in`, `rad_flow`, …). Podporované akce jsou stejné jako jinde v HA: `more-info`, `navigate`, `url`, `perform-action`, `none`. Tlačítka s ▾ a dlaždice Extra ohřev vždy otevírají rozbalovací menu.
 
 ### Další volby
 
 | Klíč | Hodnoty | Význam |
 |---|---|---|
-| `menu_style` | `e` (výchozí), `a`, `b`, `c`, `d` | vzhled rozbalovacího menu: `e` vyjede z tlačítka, `a` seznam pod tlačítkem, `b` přepínač, `c` okno uprostřed karty, `d` seznam s nadpisem |
+| `menu_style` | `e` (výchozí), `a`, `b`, `c`, `d` | vzhled rozbalovacího menu: `e` vyjede z tlačítka, `a` seznam pod tlačítkem, `b` přepínač, `c` okno uprostřed karty, `d` seznam s nadpisem (Extra ohřev se vždy rozbalí z dlaždice) |
+| `extra_step` | číslo v hodinách, výchozí krok entity (0,5) | o kolik přidá nebo ubere − / + u extra ohřevu |
 
 ## Pro jaká čerpadla
 
