@@ -2,23 +2,23 @@
 
 Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400** (země/voda) čtené přes ESPHome + Modbus. Česky, bez závislostí, s vizuálním editorem. Na počítači se rozloží na šířku, na telefonu na výšku – vždy celá na jedné obrazovce.
 
-![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.11.1.gif)
+![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.11.2.gif)
 
-Náhled postupně ukazuje: **vytápění** do radiátorů → **ohřev vody** (radiátory čekají – stav „náběh“) → **přitápění** patronou s běžícím extra ohřevem → **rozbalený extra ohřev** s tlačítky − / +.
+Náhled postupně ukazuje: **vytápění** → rozbalený **režim čerpadla** → **ohřev vody** (radiátory čekají – stav „náběh“) → rozbalený **režim teplé vody** → **přitápění** patronou s běžícím extra ohřevem → rozbalený **extra ohřev** s tlačítky − / + → **dovolená** (čerpadlo temperuje) → **porucha** s tlačítkem reset.
 
 Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, vrtule se točí, když běží kompresor. Trubky, kterými nic neteče, jsou šedé. Při aktualizaci hodnot se mění jen to, co se změnilo – animace běží plynule dál a stránka neposkočí.
 
 ## Co ukazuje
 
 - **Tepelné čerpadlo** – u nadpisu v barevném oválku, co právě dělá (viz [Stavy](#stavy)), teplo z kompresoru (**Teplo TČ**), venkovní teplota, patrona (vypnutá, nebo kolik kW právě topí, např. „Patrona 3,8 kW“) a režim čerpadla. Při poruše viz [Poruchy a upozornění](#poruchy-a-upozornění).
-- **Příkon TČ a COP** – jakmile je k dispozici měření spotřeby. **Příkon TČ** je příkon samotného čerpadla: když topí patrona, karta její výkon od měřeného příkonu odečte, protože patrona má vlastní pruh hned pod tím. Platí tak, že Teplo TČ ÷ Příkon TČ = COP, a celkovou spotřebu dostaneš jako Příkon TČ + Patrona. **COP** je COP kompresoru, barví se podle toho, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C), a pod ním je krátký komentář, např. „výborné · běžně 2,7“ (na počítači na dvou řádcích). Když čerpadlo stojí, komentář zmizí. Bez měření spotřeby jsou pole jen ztlumená.
+- **Příkon TČ a COP** – jakmile je k dispozici měření spotřeby. **Příkon TČ** je příkon samotného čerpadla: když topí patrona, karta její výkon od měřeného příkonu odečte, protože patrona má vlastní pruh hned pod tím. Platí tak, že Teplo TČ ÷ Příkon TČ = COP, a celkovou spotřebu dostaneš jako Příkon TČ + Patrona. **COP** je COP kompresoru, barví se podle toho, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C), a pod ním je krátký komentář, např. „výborné · běžně 2,7“ (na počítači přes celý řádek, zarovnaný ke sloupci COP). Když čerpadlo stojí, komentář zmizí a hodnoty se vrátí na své místo, takže nikde nezůstane prázdné místo. Bez měření spotřeby jsou pole jen ztlumená.
 - **Vrt** – teplota solanky do vrtu a z vrtu.
 - **Nádrž** – teplota nahoře a dole. Dvě topné spirály u stěn nádrže ukazují elektrickou patronu: když netopí, jsou tmavé, když topí, svítí žlutě (viz [Patrona](#patrona)).
 - **Teplá voda** – u nadpisu stav, co se s vodou právě děje (viz [Stavy](#stavy)), uprostřed aktuální a cílová teplota (teď / cíl) a dole dvě dlaždice: **Režim** (úsporný / normální / komfort / vlastní) a **Extra ohřev** (vypnuto, nebo kolik hodin zbývá – viz [Extra ohřev](#extra-ohřev)).
 - **Radiátory** – u nadpisu stav (viz [Stavy](#stavy)), teplota do radiátorů, zpátečka, teplota doma a kolik hlavic chce teplo (X z N). Dole dlaždice **Režim topení** se stavem topného okruhu v čerpadle: Normální, Noční útlum (modře), Dovolená se zbývajícími dny (tyrkysově), Vypnuto. Na rozdíl od teplé vody se tu nic nepřepíná, proto dlaždice nemá ▾.
 
 Obě sekce mají stejnou stavbu na počítači i na telefonu: nahoře název a stav, uprostřed hodnoty, dole dlaždice s nastavením.
-- **Kompresor běžel / počet startů / COP dnes** – jak dlouho dnes kompresor běžel, kolikrát startoval a jaké měl dnes průměrné COP (barevně: výborné, dobré, průměrné, slabé). COP dnes bere ze senzoru `cop_today`, který má odečtenou elektřinu patrony; bez něj ho karta dopočítá jako teplo dnes ÷ elektřina dnes, a pak v něm patrona je. Na telefonu mají popisky kratší tvar: Kompresor · Starty · COP dnes.
+- **Kompresor běžel / počet startů** – jak dlouho dnes kompresor běžel a kolikrát startoval.
 
 ## Stavy
 
@@ -67,13 +67,8 @@ Když je sloupec užší než 560 px, karta se sama přeskládá na výšku. Tep
 
 ## Poruchy a upozornění
 
-- **Porucha čerpadla** – nad kartou se objeví kompaktní pruh v červeném rámečku: konkrétní porucha (např. „PORUCHA Vysoký tlak“, „PORUCHY Nízký průtok solanky, nízká teplota solanky“), od kdy a jak dlouho trvá („od 10:33 · trvá 42 min“) a vpravo tlačítko **Resetovat alarm**. Reset se potvrzuje v okně (Resetovat / Zrušit). Box čerpadla se orámuje červeně. Vadné čidlo se ukáže oranžově jako „UPOZORNĚNÍ“. Když text poruchy není k dispozici (bez senzoru `fault`), ukáže se počet alarmů a výzva podívat se na displej v kotelně.
+- **Porucha čerpadla** – nad kartou se objeví kompaktní pruh v červeném rámečku: konkrétní porucha (např. „PORUCHA Vysoký tlak“, „PORUCHY Nízký průtok solanky, nízká teplota solanky“), od kdy a jak dlouho trvá („od 10:33 · trvá 42 min“) a vpravo tlačítko **Resetovat alarm**. Na telefonu je tlačítko pod textem přes celou šířku, aby text poruchy měl celý řádek. Reset se potvrzuje v okně (Resetovat / Zrušit). Box čerpadla se orámuje červeně. Vadné čidlo se ukáže oranžově jako „UPOZORNĚNÍ“. Když text poruchy není k dispozici (bez senzoru `fault`), ukáže se počet alarmů a výzva podívat se na displej v kotelně.
 - **Studená voda do radiátorů** – když hlavice chtějí teplo, ale voda do radiátorů je studená, panel Radiátory dostane žlutý rámeček, u nadpisu žlutý stav **náběh** a teplota do radiátorů zmodrá. Velikost panelu se nemění. Proč je voda studená, bývá vidět vedle u teplé vody – typicky „ohřev“, kdy čerpadlo zrovna ohřívá vodu v nádrži a radiátory počkají.
-
-<p>
-<img src="images/porucha-v1.10.0.jpg" width="600" alt="Porucha, dovolená a studená voda na počítači">
-<img src="images/porucha-mobil-v1.10.0.jpg" width="240" alt="Porucha, dovolená a studená voda na telefonu">
-</p>
 
 ### Text poruchy z ESPHome
 
@@ -128,7 +123,7 @@ Kartu přidej přes **Přidat kartu → CTC EcoHeat Card**. Nejlépe vypadá př
 Vizuální editor má skupiny:
 
 - **Akce při klepnutí (volitelné)** – viz níže.
-- **Měření spotřeby a účinnost** – elektrický příkon čerpadla (W, celkový, i s patronou – karta si ji odečte sama), elektřina dnes (kWh), volitelně COP kompresoru a COP dnes. Když COP nevybereš, karta ho dopočítá z tepelného výkonu a příkonu bez patrony.
+- **Měření spotřeby a účinnost** – elektrický příkon čerpadla (W, celkový, i s patronou – karta si ji odečte sama), elektřina dnes (kWh), volitelně COP kompresoru. Když COP nevybereš, karta ho dopočítá z tepelného výkonu a příkonu bez patrony.
 - **Hlavice a dům** – termostaty (`climate`), ze kterých se počítá „hlavice chtějí teplo: X z N“, teplota doma, stav topného okruhu a počet dní dovolené. Hlavice chce teplo, když topí (`hvac_action: heating`) a v místnosti je méně, než má být. Vypnuté termostaty se nepočítají.
 - **Tepelné čerpadlo**, **Vrt a nádrž**, **Teplá voda**, **Radiátory** – entity jednotlivých částí.
 
@@ -153,7 +148,6 @@ tap_actions:
 | `power` | `sensor.kotelna_prikon` | elektrický příkon čerpadla celkem (W) – karta od něj odečte patronu a ukáže **Příkon TČ** |
 | `elec_today` | `sensor.kotelna_energie_dnes` | elektřina dnes (kWh) |
 | `cop` | `sensor.tepelne_cerpadlo_cop` | okamžitý COP kompresoru, bez patrony (nepovinné) |
-| `cop_today` | `sensor.tepelne_cerpadlo_cop_dnes` | COP dnes bez elektřiny patrony (nepovinné – jinak teplo dnes ÷ elektřina dnes) |
 | `climates` | – | seznam termostatů pro počítání hlavic |
 | `heads` | `sensor.topeni_hlavice_potrebuji_teplo` | počet hlavic, které chtějí teplo (jen když nejsou vybrané `climates`) |
 | `water_ok` | `binary_sensor.topeni_radiatory_maji_teplou_vodu` | voda do radiátorů je dost teplá |
@@ -186,7 +180,7 @@ Klepnutí na hodnotu standardně otevře její detail. V editoru jde změnit akc
 | `heads` | hlavice chtějí teplo |
 | `status` | nadpis a stav čerpadla |
 | `outside` | venkovní teplota |
-| `power` | příkon, COP a COP dnes |
+| `power` | příkon a COP |
 | `runtime` | kompresor běžel a počet startů |
 | `vac_days` | dlaždice Režim topení u radiátorů – třeba otevřít popup, kde se nastavuje dovolená |
 
