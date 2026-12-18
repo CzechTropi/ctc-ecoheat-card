@@ -2,9 +2,11 @@
 
 Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400** (země/voda) čtené přes ESPHome + Modbus. Česky, bez závislostí, s vizuálním editorem. Na počítači se rozloží na šířku, na telefonu na výšku – vždy celá na jedné obrazovce.
 
-![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.10.0.gif)
+![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.11.1.gif)
 
-Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, vrtule se točí, když běží kompresor. Trubky, kterými nic neteče, jsou šedé.
+Náhled postupně ukazuje: **vytápění** do radiátorů → **ohřev vody** (radiátory čekají – stav „náběh“) → **přitápění** patronou s běžícím extra ohřevem → **rozbalený extra ohřev** s tlačítky − / +.
+
+Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, vrtule se točí, když běží kompresor. Trubky, kterými nic neteče, jsou šedé. Při aktualizaci hodnot se mění jen to, co se změnilo – animace běží plynule dál a stránka neposkočí.
 
 ## Co ukazuje
 
@@ -44,43 +46,24 @@ U každého bloku je u nadpisu krátký stav v barevném oválku, vždy nad prav
 
 Delší stav se posune tak, aby nenarazil do nadpisu ani do okraje bloku.
 
-<p>
-<img src="images/stavy-v1.10.0.png" width="600" alt="Stavy na počítači – čerpadlo ohřívá vodu, radiátory mají náběh">
-<img src="images/stavy-mobil-v1.10.0.png" width="300" alt="Stavy na telefonu – dovolená s temperováním">
-</p>
-
 ### Patrona
 
 Elektrická patrona vyrábí nejdražší teplo, proto je vidět na třech místech: ve stavu čerpadla (**přitápění**, když pomáhá kompresoru, nebo **patrona**, když topí sama), v červeném pruhu **Patrona 3,8 kW** (výkon po krocích 0,3 kW, jak ho hlásí čerpadlo) a jako dvě žlutě svítící spirály v nádrži. Když netopí, pruh je šedý s textem „Patrona vypnutá“ – zůstává na stejném místě, aby se karta nepřeskupovala. Klepnutím na spirálu nebo na pruh se otevře graf výkonu patrony.
 
 Výkon patrony se nepočítá do **Příkonu TČ** ani do **COP** – ty patří jen kompresoru. Celkem čerpadlo bere Příkon TČ + Patrona.
 
-<p>
-<img src="images/patrona-v1.11.0.png" width="600" alt="Patrona topí – červený pruh, spirály v nádrži svítí, Příkon TČ bez patrony">
-<img src="images/patrona-mobil-v1.11.0.png" width="300" alt="Patrona na telefonu">
-</p>
-
 ### Extra ohřev
 
 Dlaždice **Extra ohřev** ukazuje šedě „vypnuto“, nebo oranžově, kolik hodin ještě zbývá. Po klepnutí se rozbalí stejně jako výběr režimu, ale místo seznamu je uvnitř **− hodnota +**: každé klepnutí přidá nebo ubere půl hodiny (stejně jako na displeji čerpadla) a hned se pošle do čerpadla, menu zůstane otevřené. Když odpočet zrovna není na celé půlhodině (např. 1,3 h), tlačítka skočí na nejbližší celou půlhodinu. **Vypnout** ukončí extra ohřev jedním klepnutím. Tlačítka jsou dost velká na ovládání prstem.
-
-<p>
-<img src="images/extra-v1.11.0.png" width="370" alt="Rozbalený extra ohřev na počítači">
-<img src="images/extra-mobil-v1.11.0.png" width="390" alt="Rozbalený extra ohřev na telefonu">
-</p>
 
 ### Ovládání přímo na kartě
 
 - Tlačítka a dlaždice s **▾** (režim čerpadla, režim teplé vody) se po klepnutí rozbalí přímo do seznamu voleb, výběr se hned nastaví. Když pod tlačítkem není místo, menu vyjede nahoru. Extra ohřev se rozbalí stejně, jen s tlačítky − / + (viz [Extra ohřev](#extra-ohřev)). Dlaždice režim topení jen ukazuje stav.
 - Klepnutí na hodnotu otevře její detail s grafem, nebo akci podle nastavení (viz níže).
 
-![Rozbalovací menu](images/menu-v1.10.0.jpg)
-
 ### Na telefonu
 
 Když je sloupec užší než 560 px, karta se sama přeskládá na výšku. Teplá voda a Radiátory jsou vedle sebe, dlaždice s nastavením jsou dost velké na ovládání prstem. Karta nikdy není vyšší než okno prohlížeče a hodnota, která by se nevešla do svého místa (třeba 14,1 kW při rozběhu kompresoru), se sama zmenší.
-
-<img src="images/mobil-v1.11.0.png" width="320" alt="CTC EcoHeat Card na telefonu">
 
 ## Poruchy a upozornění
 

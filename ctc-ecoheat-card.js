@@ -1,4 +1,4 @@
-/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.11.0 */
+/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.11.1 */
 (() => {
 const TAG = "ctc-ecoheat-card", OLD_TAG = "ctc-tepelko-card";
 if (customElements.get(TAG)) return;
@@ -55,6 +55,20 @@ function rateDay(cop) {
   return { t: RATE[i][0], c: RATE[i][1] };
 }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// sladí živý prvek s nově vykresleným: shodné uzly nechá (běžící animace pokračují), rozdílné přepíše nebo vymění
+function morph(a, b) {
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+  for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  const ac = [...a.childNodes], bc = [...b.childNodes];
+  for (let i = 0; i < Math.max(ac.length, bc.length); i++) {
+    const x = ac[i], y = bc[i];
+    if (!y) { x.remove(); continue; }
+    if (!x) { a.appendChild(y); continue; }
+    if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { a.replaceChild(y, x); continue; }
+    if (x.nodeType === 1) morph(x, y);
+    else if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue;
+  }
+}
 const num1 = (v, d = 1) => v.toFixed(d).replace(".", ",");
 const exTxt = (h) => num1(Math.round(h * 10) / 10, 1).replace(",0", "") + " h";
 const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -608,7 +622,7 @@ class CtcEcoHeatCard extends HTMLElement {
     this._P = this._isP();
     const d = this._data();
     const svg = this._P ? this._portrait(d) : this._landscape(d);
-    this.shadowRoot.innerHTML = `<style>
+    const css = `
       :host{display:block}
       ha-card{display:block;padding:8px 10px 10px;overflow:hidden;position:relative}
       svg{width:100%;height:auto;max-height:calc(100vh - 170px);display:block;font-family:var(--ha-font-family-body,Roboto,sans-serif)}
@@ -690,7 +704,19 @@ class CtcEcoHeatCard extends HTMLElement {
       .alarm .as{color:var(--secondary-text-color);margin-top:.2em;font-size:.9em}
       .alarm .rst{all:unset;box-sizing:border-box;flex:none;cursor:pointer;background:var(--a);color:#fff;font-weight:600;border-radius:999px;padding:.6em 1.15em;font-size:.95em;white-space:nowrap}
       @container (max-width:560px){.alarm .rst{padding:.65em .9em}.alarm .at{font-size:1.05em}}
-    </style><ha-card>${this.alarmBox(d)}${svg}</ha-card>`;
+    `;
+    const body = `<ha-card>${this.alarmBox(d)}${svg}</ha-card>`;
+    const root = this.shadowRoot, card = root.querySelector("ha-card");
+    if (!card) root.innerHTML = `<style>${css}</style>${body}`;
+    else {
+      // při aktualizaci hodnot nepřekreslovat celou kartu: změní se jen to, co se opravdu změnilo,
+      // takže animace vody a vrtule běží plynule dál a stránka neposkočí nahoru
+      const st = root.querySelector("style");
+      if (st.textContent !== css) st.textContent = css;
+      const t = document.createElement("template");
+      t.innerHTML = body;
+      morph(card, t.content.firstElementChild);
+    }
     this._fit();
   }
 }
@@ -763,5 +789,5 @@ customElements.define(TAG, CtcEcoHeatCard);
 if (!customElements.get(OLD_TAG)) customElements.define(OLD_TAG, class extends CtcEcoHeatCard {});
 window.customCards = window.customCards || [];
 window.customCards.push({ type: TAG, name: "CTC EcoHeat Card", preview: false, description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
-console.info("%c CTC-ECOHEAT-CARD %c v1.11.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
+console.info("%c CTC-ECOHEAT-CARD %c v1.11.1 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
 })();
