@@ -2,7 +2,7 @@
 
 Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400** (země/voda) čtené přes ESPHome + Modbus. Česky, bez závislostí, s vizuálním editorem. Na počítači se rozloží na šířku, na telefonu na výšku – vždy celá na jedné obrazovce.
 
-![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.12.0.gif)
+![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.13.0.gif)
 
 Náhled postupně ukazuje: **vytápění** → rozbalený **režim čerpadla** → **ohřev vody** (radiátory čekají – stav „náběh“) → rozbalený **režim teplé vody** → **přitápění** patronou s běžícím extra ohřevem → rozbalený **extra ohřev** s tlačítky − / + → **dovolená** (čerpadlo temperuje) → **porucha** s tlačítkem reset.
 
@@ -11,7 +11,7 @@ Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, 
 ## Co ukazuje
 
 - **Tepelné čerpadlo** – u nadpisu v barevném oválku, co právě dělá (viz [Stavy](#stavy)), teplo (**Teplo**), venkovní teplota, patrona (vypnutá, nebo kolik kW právě topí, např. „Patrona 3,8 kW“) a režim čerpadla. Při poruše viz [Poruchy a upozornění](#poruchy-a-upozornění).
-- **Teplo, Příkon a COP** – jakmile je k dispozici měření spotřeby. **Příkon** je celý změřený příkon čerpadla (kompresor, patrona i oběhová čerpadla), **Teplo** je teplo z kompresoru (jak ho spočítá regulace CTC) plus výkon patrony, když topí (spirála předá jako teplo všechno, co spotřebuje). **COP** = Teplo ÷ Příkon, tedy kolik tepla dostáváš na kilowatt elektřiny, kterou dům opravdu platí. Barva COP říká, jestli je to dobře: porovnává se s tím, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C) – zelená ≥ 95 %, světle zelená ≥ 85 %, oranžová ≥ 70 %, jinak červená. Když topí patrona, COP je bílý (s patronou je nižší vždy). Prvních 90 s po startu kompresoru jsou Teplo i COP „–“: CTC po rozběhu asi minutu hlásí přestřelené teplo. Bez měření spotřeby jsou pole jen ztlumená.
+- **Teplo, Příkon a COP** – jakmile je k dispozici měření spotřeby. **Příkon** je celý změřený příkon čerpadla (kompresor, patrona i oběhová čerpadla), **Teplo** je teplo z kompresoru (jak ho spočítá regulace CTC) plus výkon patrony, když topí (spirála předá jako teplo všechno, co spotřebuje). Když se nic nevyrábí, je u Tepla „–“. **COP** = Teplo ÷ Příkon a ukazuje se jako **skutečnost / katalog**, např. **3,9** / 3,9: první číslo je naměřený COP, druhé (menší, šedé) COP, který má čerpadlo podle katalogu CTC EcoHeat 400 mít za stejných podmínek (4,6 při výstupu 35 °C, 3,65 při 45 °C, 2,97 při 55 °C; když topí patrona, katalogová hodnota se dopočítá i s ní, patrona má COP 1). Barva prvního čísla říká, jak si čerpadlo vede proti katalogu: zelená ≥ 95 %, světle zelená ≥ 85 %, oranžová ≥ 70 %, jinak červená. Prvních 60 s po startu kompresoru a když čerpadlo stojí je u COP „–“ – CTC po rozběhu asi minutu hlásí přestřelené teplo. Bez měření spotřeby jsou pole jen ztlumená.
 - **Vrt** – teplota solanky do vrtu a z vrtu.
 - **Nádrž** – teplota nahoře a dole. Dvě topné spirály u stěn nádrže ukazují elektrickou patronu: když netopí, jsou tmavé, když topí, svítí žlutě (viz [Patrona](#patrona)).
 - **Teplá voda** – u nadpisu stav, co se s vodou právě děje (viz [Stavy](#stavy)), uprostřed aktuální a cílová teplota (teď / cíl) a dole dvě dlaždice: **Režim** (úsporný / normální / komfort / vlastní) a **Extra ohřev** (vypnuto, nebo kolik hodin zbývá – viz [Extra ohřev](#extra-ohřev)).
@@ -50,7 +50,7 @@ Delší stav se posune tak, aby nenarazil do nadpisu ani do okraje bloku.
 
 Elektrická patrona vyrábí nejdražší teplo, proto je vidět na třech místech: ve stavu čerpadla (**přitápění**, když pomáhá kompresoru, nebo **patrona**, když topí sama), v červeném pruhu **Patrona 3,8 kW** (výkon po krocích 0,3 kW, jak ho hlásí čerpadlo) a jako dvě žlutě svítící spirály v nádrži. Když netopí, pruh je šedý s textem „Patrona vypnutá“ – zůstává na stejném místě, aby se karta nepřeskupovala. Klepnutím na spirálu nebo na pruh se otevře graf výkonu patrony.
 
-Výkon patrony je součástí **Příkonu** i **Tepla**, takže COP ukazuje účinnost celého systému: když patrona pomáhá, COP klesne (např. z 3,8 na 1,9) a je hned vidět, kolik přitápění stojí.
+Výkon patrony je součástí **Příkonu** i **Tepla**, takže COP ukazuje účinnost celého systému: když patrona pomáhá, COP klesne (např. z 3,8 na 1,8). Katalogová hodnota vedle se s patronou dopočítá taky (např. 1,8 / 1,7), takže barva pořád říká, jestli systém dělá, co má – cenu přitápění ukazuje červený pruh patrony a stav **přitápění**.
 
 ### Extra ohřev
 

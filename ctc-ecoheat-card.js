@@ -1,4 +1,4 @@
-/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.12.0 */
+/* CTC EcoHeat Card – přehled tepelného čerpadla CTC EcoHeat 400 pro Home Assistant. Bez závislostí. v1.13.0 */
 (() => {
 const TAG = "ctc-ecoheat-card", OLD_TAG = "ctc-tepelko-card";
 if (customElements.get(TAG)) return;
@@ -43,8 +43,8 @@ function expectedCop(tout) {
   return Math.max(2, 2.97 - (tout - 55) * 0.07);
 }
 const RATE = [["výborné", "#43a047"], ["dobré", "#9ccc65"], ["průměrné", "#ffa726"], ["slabé", "#e53935"]];
-function rateNow(cop, tout) {
-  const exp = expectedCop(tout); if (cop == null || !exp) return null;
+function rateNow(cop, tout, ref) {
+  const exp = ref || expectedCop(tout); if (cop == null || !exp) return null;
   const r = cop / exp;
   return { exp, ...(r >= 0.95 ? { t: RATE[0][0], c: RATE[0][1] } : r >= 0.85 ? { t: RATE[1][0], c: RATE[1][1] } : r >= 0.7 ? { t: RATE[2][0], c: RATE[2][1] } : { t: RATE[3][0], c: RATE[3][1] }) };
 }
@@ -320,14 +320,16 @@ class CtcEcoHeatCard extends HTMLElement {
     d.powerTxt = !d.meter || pm == null ? "–" : pm >= 1000 ? num1(pm / 1000, 2) + " kW" : num1(pm, 0) + " W";
     const th = d.run ? (this.num("thermal") || 0) : 0, pa = d.aux ? (this.num("aux_power") || 0) : 0;
     d.heat = this.has("thermal") || d.aux ? th + pa : null;
-    // po startu kompresoru CTC ~70 s hlásí přestřelené teplo → prvních 90 s se teplo ani COP neukazují
+    // po startu kompresoru CTC do ~1 min hlásí přestřelené teplo → prvních 60 s se COP neukazuje (teplo ano)
     const rs = this._hass.states[this._e.running];
-    d.settling = d.run && rs && rs.last_changed ? Date.now() - Date.parse(rs.last_changed) < 90000 : false;
-    d.heatTxt = d.heat == null || d.settling ? "–" : num1(d.heat, 1) + " kW";
+    d.settling = d.run && rs && rs.last_changed ? Date.now() - Date.parse(rs.last_changed) < 60000 : false;
+    d.heatTxt = d.heat > 0.05 ? num1(d.heat, 1) + " kW" : "–"; // nic se nevyrábí → pomlčka
     let ratio = null;
     if (d.meter && pm > 300 && d.heat > 0 && !d.settling) { const r = d.heat * 1000 / pm; if (r > 0.5 && r < 7) ratio = r; }
     d.copNow = ratio;
-    d.rNow = d.run && !d.aux ? rateNow(ratio, this.num("hp_out")) : null;
+    const et = expectedCop(this.num("hp_out"));
+    d.copRef = ratio == null || !et ? null : d.aux ? (th + pa) / (th / et + pa) : et;
+    d.rNow = d.copRef ? rateNow(ratio, null, d.copRef) : null;
     d.effTxt = null; // pod COP žádný text – hodnocení říká barva
     d.border = d.alarm ? "#e53935" : "var(--divider-color,#444)";
     return d;
@@ -400,6 +402,13 @@ class CtcEcoHeatCard extends HTMLElement {
     return `<g data-e="${ent}" class="tap"${dim ? ' opacity=".45"' : ""}><text x="${x}" y="${y}" class="lb" text-anchor="middle" style="text-anchor:middle">${label}</text><text x="${x}" y="${y + (big ? 36 : 30) + (this._P ? 4 : 0)}" class="${big ? "vb" : "v"}" text-anchor="middle" style="text-anchor:middle" fill="${color || "var(--primary-text-color)"}">${esc(txt)}</text></g>`;
   }
   // komentář pod COP: hodnocení + běžná hodnota; když čerpadlo stojí, není a hodnoty sjedou zpátky
+  // COP: skutečnost barevně / katalog šedě (s patronou katalog celého systému, patrona = 1)
+  copVal(d, x, y) {
+    const v = d.copNow, ref = d.copRef, P = this._P;
+    const fill = d.rNow ? d.rNow.c : "var(--primary-text-color)";
+    return `<g data-e="${this._e.power}" class="tap"${!d.meter ? ' opacity=".45"' : ""}><text x="${x}" y="${y}" class="lb" text-anchor="middle" style="text-anchor:middle">COP</text>`
+      + `<text x="${x}" y="${y + 30 + (P ? 4 : 0)}" class="v" text-anchor="middle" style="text-anchor:middle" fill="${fill}">${v != null ? esc(num1(v)) : "–"}${v != null && ref ? `<tspan style="fill:var(--secondary-text-color);font-weight:400;font-size:${P ? 21 : 17}px"> / ${num1(ref)}</tspan>` : ""}</text></g>`;
+  }
   copCap(d) { return d.effTxt; }
   fan(x, y, s, run) {
     let b = "";
@@ -507,7 +516,7 @@ class CtcEcoHeatCard extends HTMLElement {
   ${this.valc(180, 102, "TEPLO", d.heatTxt, null, e.thermal, true)}
   ${this.valc(278, 102, "VENKU", this.f("outside"), tcol(this.num("outside")), e.outside)}
   ${(() => { const cap = this.copCap(d), y = cap ? 166 : 172; return this.valc(180, y, "PŘÍKON", d.powerTxt, null, e.power, false, !d.meter)
-    + this.valc(278, y, "COP", d.copNow != null ? num1(d.copNow) : "–", d.rNow ? d.rNow.c : null, e.power, false, !d.meter)
+    + this.copVal(d, 278, y)
     + (cap ? `<text x="312" y="226" class="xs" style="text-anchor:end">${esc(cap.join(" · "))}</text>` : ""); })()}
   <g data-e="${e.aux_power}" class="tap"><rect x="36" y="246" width="274" height="36" rx="12" fill="${d.aux ? "rgba(229,57,53,.35)" : "rgba(127,127,127,.12)"}"/><text x="173" y="270" class="ct" data-mw="256"${d.aux ? "" : ' style="fill:var(--secondary-text-color)"'}>${esc(this.auxTxt(d))}</text></g>
   ${this.chip(36, 294, 274, "Režim čerpadla: " + (this.st("hp_mode") || "–"), e.hp_mode, true)}
@@ -557,7 +566,7 @@ class CtcEcoHeatCard extends HTMLElement {
   ${this.valc(265, 90, "TEPLO", d.heatTxt, null, e.thermal)}
   ${this.valc(475, 90, "VENKU", this.f("outside"), tcol(this.num("outside")), e.outside)}
   ${(() => { const cap = this.copCap(d), y = cap ? 160 : 168; return this.valc(265, y, "PŘÍKON", d.powerTxt, null, e.power, false, !d.meter)
-    + this.valc(475, y, "COP", d.copNow != null ? num1(d.copNow) : "–", d.rNow ? d.rNow.c : null, e.power, false, !d.meter)
+    + this.copVal(d, 475, y)
     + (cap ? `<text x="475" y="222" class="xs" style="text-anchor:middle" data-mw="200">${esc(cap.join(" · "))}</text>` : ""); })()}
   <g data-e="${e.aux_power}" class="tap"><rect x="30" y="236" width="250" height="44" rx="14" fill="${d.aux ? "rgba(229,57,53,.35)" : "rgba(127,127,127,.12)"}"/><text x="155" y="264" class="ct" data-mw="236"${d.aux ? "" : ' style="fill:var(--secondary-text-color)"'}>${esc(this.auxTxt(d))}</text></g>
   ${this.chip(292, 236, 284, "Režim čerpadla: " + (this.st("hp_mode") || "–"), e.hp_mode, true)}
@@ -790,5 +799,5 @@ customElements.define(TAG, CtcEcoHeatCard);
 if (!customElements.get(OLD_TAG)) customElements.define(OLD_TAG, class extends CtcEcoHeatCard {});
 window.customCards = window.customCards || [];
 window.customCards.push({ type: TAG, name: "CTC EcoHeat Card", preview: false, description: "Přehled tepelného čerpadla CTC EcoHeat 400 česky." });
-console.info("%c CTC-ECOHEAT-CARD %c v1.12.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
+console.info("%c CTC-ECOHEAT-CARD %c v1.13.0 ", "color:#fff;background:#ea580c;font-weight:700;padding:2px 4px", "color:#ea580c;background:#ffedd5;font-weight:700;padding:2px 4px");
 })();
