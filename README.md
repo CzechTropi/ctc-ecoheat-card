@@ -2,7 +2,7 @@
 
 Přehledová karta pro Home Assistant pro tepelné čerpadlo **CTC EcoHeat 400** (země/voda) čtené přes ESPHome + Modbus. Česky, bez závislostí, s vizuálním editorem. Na počítači se rozloží na šířku, na telefonu na výšku – vždy celá na jedné obrazovce.
 
-![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.11.2.gif)
+![CTC EcoHeat Card na počítači a na telefonu](images/prehled-v1.12.0.gif)
 
 Náhled postupně ukazuje: **vytápění** → rozbalený **režim čerpadla** → **ohřev vody** (radiátory čekají – stav „náběh“) → rozbalený **režim teplé vody** → **přitápění** patronou s běžícím extra ohřevem → rozbalený **extra ohřev** s tlačítky − / + → **dovolená** (čerpadlo temperuje) → **porucha** s tlačítkem reset.
 
@@ -10,8 +10,8 @@ Trubkami, kterými právě teče voda, běží světelné pulzy ve směru toku, 
 
 ## Co ukazuje
 
-- **Tepelné čerpadlo** – u nadpisu v barevném oválku, co právě dělá (viz [Stavy](#stavy)), teplo z kompresoru (**Teplo TČ**), venkovní teplota, patrona (vypnutá, nebo kolik kW právě topí, např. „Patrona 3,8 kW“) a režim čerpadla. Při poruše viz [Poruchy a upozornění](#poruchy-a-upozornění).
-- **Příkon TČ a COP** – jakmile je k dispozici měření spotřeby. **Příkon TČ** je příkon samotného čerpadla: když topí patrona, karta její výkon od měřeného příkonu odečte, protože patrona má vlastní pruh hned pod tím. Platí tak, že Teplo TČ ÷ Příkon TČ = COP, a celkovou spotřebu dostaneš jako Příkon TČ + Patrona. **COP** je COP kompresoru, barví se podle toho, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C), a pod ním je krátký komentář, např. „výborné · běžně 2,7“ (na počítači přes celý řádek, zarovnaný ke sloupci COP). Když čerpadlo stojí, komentář zmizí a hodnoty se vrátí na své místo, takže nikde nezůstane prázdné místo. Bez měření spotřeby jsou pole jen ztlumená.
+- **Tepelné čerpadlo** – u nadpisu v barevném oválku, co právě dělá (viz [Stavy](#stavy)), teplo (**Teplo**), venkovní teplota, patrona (vypnutá, nebo kolik kW právě topí, např. „Patrona 3,8 kW“) a režim čerpadla. Při poruše viz [Poruchy a upozornění](#poruchy-a-upozornění).
+- **Teplo, Příkon a COP** – jakmile je k dispozici měření spotřeby. **Příkon** je celý změřený příkon čerpadla (kompresor, patrona i oběhová čerpadla), **Teplo** je teplo z kompresoru (jak ho spočítá regulace CTC) plus výkon patrony, když topí (spirála předá jako teplo všechno, co spotřebuje). **COP** = Teplo ÷ Příkon, tedy kolik tepla dostáváš na kilowatt elektřiny, kterou dům opravdu platí. Barva COP říká, jestli je to dobře: porovnává se s tím, co je u CTC EcoHeat 400 při aktuální výstupní teplotě normální (katalog: 4,6 při 35 °C, 3,65 při 45 °C, 2,97 při 55 °C) – zelená ≥ 95 %, světle zelená ≥ 85 %, oranžová ≥ 70 %, jinak červená. Když topí patrona, COP je bílý (s patronou je nižší vždy). Prvních 90 s po startu kompresoru jsou Teplo i COP „–“: CTC po rozběhu asi minutu hlásí přestřelené teplo. Bez měření spotřeby jsou pole jen ztlumená.
 - **Vrt** – teplota solanky do vrtu a z vrtu.
 - **Nádrž** – teplota nahoře a dole. Dvě topné spirály u stěn nádrže ukazují elektrickou patronu: když netopí, jsou tmavé, když topí, svítí žlutě (viz [Patrona](#patrona)).
 - **Teplá voda** – u nadpisu stav, co se s vodou právě děje (viz [Stavy](#stavy)), uprostřed aktuální a cílová teplota (teď / cíl) a dole dvě dlaždice: **Režim** (úsporný / normální / komfort / vlastní) a **Extra ohřev** (vypnuto, nebo kolik hodin zbývá – viz [Extra ohřev](#extra-ohřev)).
@@ -50,7 +50,7 @@ Delší stav se posune tak, aby nenarazil do nadpisu ani do okraje bloku.
 
 Elektrická patrona vyrábí nejdražší teplo, proto je vidět na třech místech: ve stavu čerpadla (**přitápění**, když pomáhá kompresoru, nebo **patrona**, když topí sama), v červeném pruhu **Patrona 3,8 kW** (výkon po krocích 0,3 kW, jak ho hlásí čerpadlo) a jako dvě žlutě svítící spirály v nádrži. Když netopí, pruh je šedý s textem „Patrona vypnutá“ – zůstává na stejném místě, aby se karta nepřeskupovala. Klepnutím na spirálu nebo na pruh se otevře graf výkonu patrony.
 
-Výkon patrony se nepočítá do **Příkonu TČ** ani do **COP** – ty patří jen kompresoru. Celkem čerpadlo bere Příkon TČ + Patrona.
+Výkon patrony je součástí **Příkonu** i **Tepla**, takže COP ukazuje účinnost celého systému: když patrona pomáhá, COP klesne (např. z 3,8 na 1,9) a je hned vidět, kolik přitápění stojí.
 
 ### Extra ohřev
 
@@ -123,7 +123,7 @@ Kartu přidej přes **Přidat kartu → CTC EcoHeat Card**. Nejlépe vypadá př
 Vizuální editor má skupiny:
 
 - **Akce při klepnutí (volitelné)** – viz níže.
-- **Měření spotřeby a účinnost** – elektrický příkon čerpadla (W, celkový, i s patronou – karta si ji odečte sama), elektřina dnes (kWh), volitelně COP kompresoru. Když COP nevybereš, karta ho dopočítá z tepelného výkonu a příkonu bez patrony.
+- **Měření spotřeby a účinnost** – elektrický příkon čerpadla (W, celkový, i s patronou) a elektřina dnes (kWh). COP karta počítá sama z tepla a příkonu.
 - **Hlavice a dům** – termostaty (`climate`), ze kterých se počítá „hlavice chtějí teplo: X z N“, teplota doma, stav topného okruhu a počet dní dovolené. Hlavice chce teplo, když topí (`hvac_action: heating`) a v místnosti je méně, než má být. Vypnuté termostaty se nepočítají.
 - **Tepelné čerpadlo**, **Vrt a nádrž**, **Teplá voda**, **Radiátory** – entity jednotlivých částí.
 
@@ -145,9 +145,8 @@ tap_actions:
 
 | Klíč | Výchozí entita | Význam |
 |---|---|---|
-| `power` | `sensor.kotelna_prikon` | elektrický příkon čerpadla celkem (W) – karta od něj odečte patronu a ukáže **Příkon TČ** |
+| `power` | `sensor.kotelna_prikon` | elektrický příkon čerpadla celkem (W), i s patronou |
 | `elec_today` | `sensor.kotelna_energie_dnes` | elektřina dnes (kWh) |
-| `cop` | `sensor.tepelne_cerpadlo_cop` | okamžitý COP kompresoru, bez patrony (nepovinné) |
 | `climates` | – | seznam termostatů pro počítání hlavic |
 | `heads` | `sensor.topeni_hlavice_potrebuji_teplo` | počet hlavic, které chtějí teplo (jen když nejsou vybrané `climates`) |
 | `water_ok` | `binary_sensor.topeni_radiatory_maji_teplou_vodu` | voda do radiátorů je dost teplá |
